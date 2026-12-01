@@ -174,6 +174,10 @@ cd backend && uv run pytest tests/ -v
 
 # New DB migration after changing a model
 docker compose exec backend alembic revision --autogenerate -m "describe the change"
+
+# Regenerate the README screenshots into assets/ (temporary database, demo data; set SHOTS_OUT to write elsewhere)
+uv run --project backend --with playwright playwright install chromium   # once
+uv run --project backend --with playwright python scripts/screenshots.py
 ```
 
 > **Migration note:** Always read the generated migration file before applying — autogenerate can miss new columns. For renames, write `add_column` + `UPDATE` + `drop_column` manually instead of relying on `alter_column(new_column_name=...)`.
