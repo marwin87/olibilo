@@ -25,8 +25,10 @@ export interface BillTemplateOut {
   notes: string | null;
   /** draft: no payments exist until activateBill. */
   status: "draft" | "active";
-  /** Draft, or nothing paid: the only bills deleteBill accepts. */
+  /** Draft, nothing paid, or ended for good: the only bills deleteBill accepts. */
   can_delete: boolean;
+  /** Paid payments a delete takes with it (confirm with deleteHistory). */
+  paid_count: number;
   created_at: string;
 }
 
@@ -88,8 +90,9 @@ export function activateBill(id: number): Promise<BillTemplateOut> {
   return apiFetch<BillTemplateOut>(`/bills/${id}/activate`, { method: "POST" });
 }
 
-export function deleteBill(id: number): Promise<void> {
-  return apiFetch<void>(`/bills/${id}`, { method: "DELETE" });
+export function deleteBill(id: number, deleteHistory = false): Promise<void> {
+  const qs = deleteHistory ? "?delete_history=true" : "";
+  return apiFetch<void>(`/bills/${id}${qs}`, { method: "DELETE" });
 }
 
 export function hasDeletedFuture(id: number): Promise<{ has_deleted_future: boolean }> {

@@ -763,7 +763,7 @@
                 "q": "Co oznacza „Szkic” przy rachunku?",
                 "s1": "Nowy rachunek zaczyna jako <b>{draft}</b>. Nie ma jeszcze płatności, więc można go spokojnie sprawdzić i zmienić.",
                 "s2": "Naciśnij <b>{generatePayments}</b> i potwierdź. Płatności powstaną od miesiąca startowego, a kolejne pojawią się automatycznie. Potem miesiąca startowego rachunku miesięcznego nie da się już zmienić.",
-                "s3": "Rachunek, w którym nic nie zapłacono, można usunąć przyciskiem <b>{delete}</b>."
+                "s3": "Rachunek, w którym nic nie zapłacono, można usunąć przyciskiem <b>{delete}</b>. Rachunek zakończony na stałe też: razem z nim zostaną usunięte jego zapłacone płatności, po potwierdzeniu."
             },
             "repeat": {
                 "q": "Rachunek nie powtarza się co miesiąc. Co robić?",
@@ -887,8 +887,10 @@
     "DeleteBillDialog": {
         "title": "Usunąć rachunek?",
         "description": "Rachunek i jego niezapłacone płatności zostaną trwale usunięte. Nic nie zapłacono, więc żadna historia nie zostanie utracona.",
+        "historyWarning": "Razem z nim zostanie usuniętych: {count, plural, one {# zapłacona płatność} few {# zapłacone płatności} many {# zapłaconych płatności} other {# zapłaconej płatności}}. Znikną z Płatności, trendu i eksportów. Jeśli mogą być potrzebne, najpierw pobierz kopię zapasową.",
         "cancel": "Anuluj",
         "delete": "Usuń rachunek",
+        "deleteWithHistory": "Usuń rachunek i historię",
         "deleting": "Usuwanie…"
     },
     "CategoryConfirmDialog": {

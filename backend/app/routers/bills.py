@@ -1,6 +1,7 @@
 from datetime import date, datetime, time, timedelta
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
+from sqlalchemy import func
 from sqlalchemy.orm import Session, selectinload
 
 from app.core.database import get_db
@@ -197,21 +198,30 @@ def _to_out(inst: PaymentInstance, today: date) -> PaymentInstanceOut:
     )
 
 
-def _has_paid_history(db: Session, bill_ids: list[int]) -> set[int]:
-    """Ids among `bill_ids` with a paid payment the user can still see. A payment the
-    user deleted is gone from Payments, trend, export and backup, so it is no history.
-    """
+def _paid_counts(db: Session, bill_ids: list[int]) -> dict[int, int]:
+    """Visible paid payments per bill id. A payment the user deleted is gone from
+    Payments, trend, export and backup, so it is no history."""
     rows = (
-        db.query(PaymentInstance.bill_id)
+        db.query(PaymentInstance.bill_id, func.count(PaymentInstance.id))
         .filter(
             PaymentInstance.bill_id.in_(bill_ids),
             PaymentInstance.status == PaymentStatus.paid,
             PaymentInstance.hidden.is_(None),
         )
-        .distinct()
+        .group_by(PaymentInstance.bill_id)
         .all()
     )
-    return {bill_id for (bill_id,) in rows}
+    return {bill_id: n for bill_id, n in rows}
+
+
+def _mark_deletability(db: Session, bills: list[BillTemplate], me: User) -> None:
+    """Fill the transient fields BillTemplate.can_delete and the out schema read."""
+    counts = _paid_counts(db, [b.id for b in bills])
+    this_month = today_for(me).strftime("%Y-%m")
+    for b in bills:
+        b.paid_count = counts.get(b.id, 0)
+        b.has_paid_history = b.paid_count > 0
+        b.ended_for_good = b.is_ended_before(this_month)
 
 
 @router.get("", response_model=list[BillTemplateOut])
@@ -221,9 +231,7 @@ def list_bills(
 ):
     q = db.query(BillTemplate).filter(BillTemplate.user_id == me.id)
     bills = q.order_by(BillTemplate.name).all()
-    with_history = _has_paid_history(db, [b.id for b in bills])
-    for b in bills:
-        b.has_paid_history = b.id in with_history
+    _mark_deletability(db, bills, me)
     return bills
 
 
@@ -694,17 +702,24 @@ def update_bill(
 @router.delete("/{bill_id}", status_code=status.HTTP_204_NO_CONTENT)
 def delete_bill(
     bill_id: int,
+    delete_history: bool = False,
     db: Session = Depends(get_db),
     me: User = Depends(current_user),
 ):
     bill = db.get(BillTemplate, bill_id)
     if not bill or bill.user_id != me.id:
         raise HTTPException(status_code=404, detail="Bill not found")
-    # Nothing to lose, no history to cascade into: see BillTemplate.can_delete.
-    bill.has_paid_history = bool(_has_paid_history(db, [bill.id]))
+    _mark_deletability(db, [bill], me)
     if not bill.can_delete:
         raise HTTPException(
-            status_code=409, detail="Only a draft or a bill with nothing paid"
+            status_code=409,
+            detail="Only a draft, a bill with nothing paid, or one that has ended",
+        )
+    # The paid history cascades away with the bill: the caller has to say so.
+    if bill.has_paid_history and not delete_history:
+        raise HTTPException(
+            status_code=409,
+            detail="Confirm deleting its paid payments (delete_history)",
         )
     db.delete(bill)
     db.commit()

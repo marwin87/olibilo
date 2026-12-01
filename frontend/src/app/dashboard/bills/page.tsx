@@ -216,7 +216,7 @@ export default function BillsPage() {
     if (!deleteTarget || deleting) return;
     setDeleting(true);
     try {
-      await deleteBill(deleteTarget.id);
+      await deleteBill(deleteTarget.id, deleteTarget.paid_count > 0);
       showToast(t("billDeleted", { name: toastName(deleteTarget.name) }));
       setDeleteTarget(null);
       setRefreshKey((k) => k + 1);
@@ -242,6 +242,7 @@ export default function BillsPage() {
       {deleteTarget && (
         <DeleteBillDialog
           billName={deleteTarget.name}
+          paidCount={deleteTarget.paid_count}
           onConfirm={handleDeleteConfirm}
           onCancel={() => setDeleteTarget(null)}
           deleting={deleting}

@@ -193,3 +193,66 @@ def test_activate_creates_current_month_payment_without_sync(client):
     bill = _draft(client, tok)  # monthly, starts this month
     client.post(f"/bills/{bill['id']}/activate", headers=auth(tok))
     assert len(_payments(client, tok)) == 1
+
+
+def _month_before() -> str:
+    t = today_utc()
+    idx = t.year * 12 + (t.month - 1) - 1
+    return f"{idx // 12}-{idx % 12 + 1:02d}"
+
+
+def _ended_with_history(client, tok, **end) -> int:
+    """A bill started last month, with this month paid, whose last payment is last month."""
+    bill_id = _live(client, tok, pay=True, start_period=_month_before())
+    r = client.patch(
+        f"/bills/{bill_id}",
+        json={"end_period": _month_before(), **end},
+        headers=auth(tok),
+    )
+    assert r.status_code == 200, r.text
+    return bill_id
+
+
+def test_ended_bill_with_history_can_be_deleted_only_when_confirmed(client):
+    tok = register_and_login(client, "d-end1@test.com")
+    bill_id = _ended_with_history(client, tok)
+
+    (bill,) = client.get("/bills", headers=auth(tok)).json()
+    assert bill["can_delete"] is True
+    assert bill["paid_count"] == 1
+
+    unconfirmed = client.delete(f"/bills/{bill_id}", headers=auth(tok))
+    assert unconfirmed.status_code == 409
+    assert len(_payments(client, tok)) == 1  # still there
+
+    r = client.delete(f"/bills/{bill_id}?delete_history=true", headers=auth(tok))
+    assert r.status_code == 204
+    assert client.get("/bills", headers=auth(tok)).json() == []
+    assert _payments(client, tok) == []
+
+
+def test_history_cannot_be_deleted_unless_the_bill_has_ended_for_good(client):
+    tok = register_and_login(client, "d-end2@test.com")
+    live = _live(client, tok, pay=True)
+    assert (
+        client.delete(
+            f"/bills/{live}?delete_history=true", headers=auth(tok)
+        ).status_code
+        == 409
+    )
+
+    # A break is not the end: the bill comes back, so its history stays protected.
+    tok2 = register_and_login(client, "d-end3@test.com")
+    t = today_utc()
+    idx = t.year * 12 + (t.month - 1) + 2
+    paused = _ended_with_history(
+        client, tok2, resume_period=f"{idx // 12}-{idx % 12 + 1:02d}"
+    )
+    (bill,) = client.get("/bills", headers=auth(tok2)).json()
+    assert bill["can_delete"] is False
+    assert (
+        client.delete(
+            f"/bills/{paused}?delete_history=true", headers=auth(tok2)
+        ).status_code
+        == 409
+    )

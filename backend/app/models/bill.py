@@ -100,12 +100,27 @@ class BillTemplate(Base):
     # Set by list_bills from one query; anything that did not look stays True, so a
     # missing answer never offers a delete.
     has_paid_history = True
+    paid_count = 0
+    ended_for_good = False  # same: only list_bills/delete_bill say yes
+
+    def is_ended_before(self, period: str) -> bool:
+        """True once the bill's last payment month is behind `period` and it never returns."""
+        return (
+            self.status == BillStatus.active
+            and self.end_period is not None
+            and self.end_period < period
+            and not self.resume_period
+        )
 
     @property
     def can_delete(self) -> bool:
-        """Only a bill with no paid history can go: a draft, or a bill whose payments
-        are all unpaid (nothing real to lose). Anything else keeps its history."""
-        return self.status == BillStatus.draft or not self.has_paid_history
+        """A draft, a bill with nothing paid, or one that has ended for good (its paid
+        history goes with it, which the user has to confirm). Anything else keeps it."""
+        return (
+            self.status == BillStatus.draft
+            or not self.has_paid_history
+            or self.ended_for_good
+        )
 
     @property
     def days(self) -> list[int | None]:

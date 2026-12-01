@@ -10,10 +10,14 @@ import { test, expect } from '@playwright/test';
 import {
   API,
   activateViaApi,
+  createBillViaApi,
   createDraftViaApi,
+  endBillViaApi,
   getCsrfHeader,
   loginNewUser,
+  monthOffset,
   payFirstPaymentViaApi,
+  syncPaymentsViaApi,
 } from './helpers';
 
 test('a draft can be deleted', async ({ page }) => {
@@ -83,6 +87,32 @@ test('a bill with a paid payment keeps its history: no Delete, and the server re
 
   const res = await page.request.delete(`${API}/bills/${id}`, { headers: await getCsrfHeader(page) });
   expect(res.status()).toBe(409);
+});
+
+test('an ended bill with history is deleted only after confirming its paid payments go too', async ({ page }) => {
+  const name = `E2E Ended ${Date.now()}`;
+  const row = page.getByText(name, { exact: true });
+  await loginNewUser(page);
+  const id = await createBillViaApi(page, name, undefined, { startPeriod: monthOffset(-1) });
+  await syncPaymentsViaApi(page);
+  await payFirstPaymentViaApi(page);
+  await endBillViaApi(page, id, monthOffset(-1));
+
+  // Ended for good: hidden until shown, and Delete is offered.
+  await page.goto('/dashboard/bills');
+  await page.getByRole('button', { name: /Show ended/ }).first().click();
+  await expect(row).toBeVisible();
+  await page.getByRole('button', { name: 'Delete', exact: true }).click();
+
+  // The dialog says what else goes, and the button says so too.
+  const dialog = page.getByRole('dialog');
+  await expect(dialog.getByText(/This also deletes 1 paid payment/)).toBeVisible();
+  await dialog.getByRole('button', { name: 'Delete bill and history' }).click();
+  await expect(page.getByRole('status')).toContainText(`“${name}” deleted`);
+
+  // The bill and its history are gone.
+  const payments = await page.request.get(`${API}/bills/payments`);
+  expect(((await payments.json()) as Array<{ bill_id: number }>).filter((p) => p.bill_id === id)).toHaveLength(0);
 });
 
 test('a bill that never had a payment can be deleted', async ({ page }) => {

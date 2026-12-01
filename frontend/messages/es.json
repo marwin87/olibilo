@@ -763,7 +763,7 @@
                 "q": "¿Qué significa «Borrador» en una factura?",
                 "s1": "Una factura nueva empieza como <b>{draft}</b>. Aún no tiene pagos, así que se puede revisar y cambiar con calma.",
                 "s2": "Pulsa <b>{generatePayments}</b> y confirma. Los pagos se crean desde el mes de inicio y los nuevos aparecen solos. Después, el mes de inicio de una factura mensual ya no se puede cambiar.",
-                "s3": "Una factura sin nada pagado se puede quitar con <b>{delete}</b>."
+                "s3": "Una factura sin nada pagado se puede quitar con <b>{delete}</b>. También una factura terminada del todo: sus pagos pagados se borran con ella, tras una confirmación."
             },
             "repeat": {
                 "q": "La factura no es mensual. ¿Qué hacer?",
@@ -887,8 +887,10 @@
     "DeleteBillDialog": {
         "title": "¿Eliminar la factura?",
         "description": "Esta factura y sus pagos sin pagar se eliminarán de forma permanente. No se pagó nada, así que no se pierde ningún historial.",
+        "historyWarning": "También se {count, plural, one {borrará # pago pagado} other {borrarán # pagos pagados}}. Desaparecen de Pagos, de la tendencia y de las exportaciones. Descarga antes una copia de seguridad si pueden hacerte falta.",
         "cancel": "Cancelar",
         "delete": "Eliminar factura",
+        "deleteWithHistory": "Eliminar factura e historial",
         "deleting": "Eliminando…"
     },
     "CategoryConfirmDialog": {

@@ -8,12 +8,14 @@ import DialogSubject from "@/components/ui/DialogSubject";
 
 interface Props {
   billName: string;
+  /** Paid payments that go with the bill; 0 = nothing to lose. */
+  paidCount?: number;
   onConfirm: () => void;
   onCancel: () => void;
   deleting?: boolean;
 }
 
-export default function DeleteBillDialog({ billName, onConfirm, onCancel, deleting = false }: Props) {
+export default function DeleteBillDialog({ billName, paidCount = 0, onConfirm, onCancel, deleting = false }: Props) {
   const t = useTranslations("DeleteBillDialog");
   return (
     <DialogShell labelledBy="delete-bill-dialog-title" onClose={onCancel}>
@@ -25,9 +27,15 @@ export default function DeleteBillDialog({ billName, onConfirm, onCancel, deleti
           subtitle={<DialogSubject name={billName} />}
           onClose={onCancel}
         />
-        <p className="mb-6 text-sm text-slate-500 dark:text-slate-400">
-          {t("description")}
-        </p>
+        {paidCount > 0 ? (
+          <p className="mb-6 rounded-xl bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-900/20 dark:text-red-400">
+            {t("historyWarning", { count: paidCount })}
+          </p>
+        ) : (
+          <p className="mb-6 text-sm text-slate-500 dark:text-slate-400">
+            {t("description")}
+          </p>
+        )}
         <div className="flex gap-3">
           <button
             onClick={onCancel}
@@ -41,7 +49,7 @@ export default function DeleteBillDialog({ billName, onConfirm, onCancel, deleti
             disabled={deleting}
             className="flex-1 rounded-lg border border-transparent bg-red-600 py-2.5 text-sm font-medium text-white shadow-sm transition-all hover:bg-red-700 disabled:opacity-50"
           >
-            {deleting ? t("deleting") : t("delete")}
+            {deleting ? t("deleting") : paidCount > 0 ? t("deleteWithHistory") : t("delete")}
           </button>
         </div>
       </DialogShell>

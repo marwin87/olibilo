@@ -763,7 +763,7 @@
                 "q": "Was bedeutet „Entwurf“ bei einer Rechnung?",
                 "s1": "Eine neue Rechnung startet als <b>{draft}</b>. Sie hat noch keine Zahlungen und kann in Ruhe geprüft und geändert werden.",
                 "s2": "<b>{generatePayments}</b> drücken und bestätigen. Die Zahlungen werden ab dem Startmonat angelegt, neue kommen automatisch dazu. Danach lässt sich der Startmonat einer monatlichen Rechnung nicht mehr ändern.",
-                "s3": "Eine Rechnung, auf der nichts bezahlt wurde, lässt sich mit <b>{delete}</b> entfernen."
+                "s3": "Eine Rechnung, auf der nichts bezahlt wurde, lässt sich mit <b>{delete}</b> entfernen. Ebenso eine endgültig beendete Rechnung: Ihre bezahlten Zahlungen werden nach einer Bestätigung mitgelöscht."
             },
             "repeat": {
                 "q": "Die Rechnung kommt nicht monatlich. Was tun?",
@@ -887,8 +887,10 @@
     "DeleteBillDialog": {
         "title": "Rechnung löschen?",
         "description": "Diese Rechnung und ihre unbezahlten Zahlungen werden dauerhaft entfernt. Es wurde nichts bezahlt, es geht also kein Verlauf verloren.",
+        "historyWarning": "Dabei {count, plural, one {wird # bezahlte Zahlung} other {werden # bezahlte Zahlungen}} mitgelöscht. Sie verschwinden aus Zahlungen, Trend und Exporten. Lade vorher eine Sicherung herunter, falls du sie noch brauchst.",
         "cancel": "Abbrechen",
         "delete": "Rechnung löschen",
+        "deleteWithHistory": "Rechnung und Verlauf löschen",
         "deleting": "Wird gelöscht…"
     },
     "CategoryConfirmDialog": {

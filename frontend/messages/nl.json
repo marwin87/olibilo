@@ -763,7 +763,7 @@
                 "q": "Wat betekent “Concept” bij een rekening?",
                 "s1": "Een nieuwe rekening start als <b>{draft}</b>. Ze heeft nog geen betalingen, dus je kunt haar rustig controleren en aanpassen.",
                 "s2": "Druk op <b>{generatePayments}</b> en bevestig. De betalingen worden vanaf de startmaand aangemaakt en nieuwe verschijnen vanzelf. Daarna kan de startmaand van een maandelijkse rekening niet meer worden gewijzigd.",
-                "s3": "Een rekening waarop niets is betaald, kun je verwijderen met <b>{delete}</b>."
+                "s3": "Een rekening waarop niets is betaald, kun je verwijderen met <b>{delete}</b>. Een definitief beëindigde rekening ook: haar betaalde betalingen worden na een bevestiging mee verwijderd."
             },
             "repeat": {
                 "q": "De rekening is niet maandelijks. Wat nu?",
@@ -887,8 +887,10 @@
     "DeleteBillDialog": {
         "title": "Rekening verwijderen?",
         "description": "Deze rekening en haar onbetaalde betalingen worden definitief verwijderd. Er is niets betaald, dus er gaat geen geschiedenis verloren.",
+        "historyWarning": "{count, plural, one {Ook # betaalde betaling wordt verwijderd} other {Ook # betaalde betalingen worden verwijderd}}. Ze verdwijnen uit Betalingen, trend en exports. Download eerst een back-up als je ze nog nodig kunt hebben.",
         "cancel": "Annuleren",
         "delete": "Rekening verwijderen",
+        "deleteWithHistory": "Rekening en geschiedenis verwijderen",
         "deleting": "Verwijderen…"
     },
     "CategoryConfirmDialog": {

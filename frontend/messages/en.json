@@ -763,7 +763,7 @@
                 "q": "What does “Draft” on a bill mean?",
                 "s1": "A new bill starts as a <b>{draft}</b>. It has no payments yet, so it can be checked and changed freely.",
                 "s2": "Press <b>{generatePayments}</b> and confirm. Payments are created from the starting month on and new ones appear automatically. After that, a monthly bill’s starting month can no longer be changed.",
-                "s3": "A bill with nothing paid can be removed with <b>{delete}</b>."
+                "s3": "A bill with nothing paid can be removed with <b>{delete}</b>. So can a bill that has ended for good: its paid payments are deleted with it, after a confirmation."
             },
             "repeat": {
                 "q": "The bill is not monthly. What now?",
@@ -887,8 +887,10 @@
     "DeleteBillDialog": {
         "title": "Delete bill?",
         "description": "This bill and its unpaid payments will be removed permanently. Nothing was paid, so no history is lost.",
+        "historyWarning": "This also deletes {count, plural, one {# paid payment} other {# paid payments}}. They disappear from Payments, trends and exports. Download a backup first if you may need them.",
         "cancel": "Cancel",
         "delete": "Delete bill",
+        "deleteWithHistory": "Delete bill and history",
         "deleting": "Deleting…"
     },
     "CategoryConfirmDialog": {

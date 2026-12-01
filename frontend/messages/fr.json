@@ -763,7 +763,7 @@
                 "q": "Que signifie « Brouillon » sur une facture ?",
                 "s1": "Une nouvelle facture démarre en <b>{draft}</b>. Elle n’a pas encore de paiements, on peut donc la vérifier et la modifier librement.",
                 "s2": "Appuyez sur <b>{generatePayments}</b> et confirmez. Les paiements sont créés à partir du mois de début et les suivants apparaissent automatiquement. Ensuite, le mois de début d’une facture mensuelle ne peut plus être modifié.",
-                "s3": "Une facture sans aucun paiement réglé peut être supprimée avec <b>{delete}</b>."
+                "s3": "Une facture sans aucun paiement réglé peut être supprimée avec <b>{delete}</b>. Une facture définitivement terminée aussi : ses paiements réglés sont supprimés avec elle, après confirmation."
             },
             "repeat": {
                 "q": "La facture n’est pas mensuelle. Que faire ?",
@@ -887,8 +887,10 @@
     "DeleteBillDialog": {
         "title": "Supprimer la facture ?",
         "description": "Cette facture et ses paiements non payés seront supprimés définitivement. Rien n’a été payé, donc aucun historique n’est perdu.",
+        "historyWarning": "{count, plural, one {# paiement réglé sera aussi supprimé} other {# paiements réglés seront aussi supprimés}}. Ils disparaissent de Paiements, de la tendance et des exports. Téléchargez d’abord une sauvegarde si vous pouvez en avoir besoin.",
         "cancel": "Annuler",
         "delete": "Supprimer la facture",
+        "deleteWithHistory": "Supprimer la facture et l’historique",
         "deleting": "Suppression…"
     },
     "CategoryConfirmDialog": {

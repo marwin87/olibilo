@@ -126,7 +126,8 @@ class BillTemplateOut(BaseModel):
     paid_dates: list[date] = []  # subset of `dates` that is already paid
     notes: str | None
     status: BillStatus
-    can_delete: bool  # draft, or no paid payment
+    can_delete: bool  # draft, nothing paid, or ended for good (history goes with it)
+    paid_count: int = 0  # visible paid payments a delete would take with it
     created_at: datetime
     start_period: str | None = None
     end_period: str | None = None

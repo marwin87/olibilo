@@ -763,7 +763,7 @@
                 "q": "O que significa «Rascunho» numa conta?",
                 "s1": "Uma conta nova começa como <b>{draft}</b>. Ainda não tem pagamentos, por isso pode verificá-la e alterá-la à vontade.",
                 "s2": "Carregue em <b>{generatePayments}</b> e confirme. Os pagamentos são criados a partir do mês inicial e os novos aparecem sozinhos. Depois, o mês inicial de uma conta mensal já não pode ser alterado.",
-                "s3": "Uma conta sem nada pago pode ser removida com <b>{delete}</b>."
+                "s3": "Uma conta sem nada pago pode ser removida com <b>{delete}</b>. Uma conta terminada de vez também: os pagamentos pagos são apagados com ela, após uma confirmação."
             },
             "repeat": {
                 "q": "A fatura não é mensal. E agora?",
@@ -887,8 +887,10 @@
     "DeleteBillDialog": {
         "title": "Excluir a conta?",
         "description": "Esta conta e os seus pagamentos por pagar serão removidos permanentemente. Nada foi pago, por isso nenhum histórico é perdido.",
+        "historyWarning": "{count, plural, one {Também será apagado # pagamento pago} other {Também serão apagados # pagamentos pagos}}. Desaparecem de Pagamentos, da tendência e das exportações. Descarregue antes uma cópia de segurança se puderem fazer falta.",
         "cancel": "Cancelar",
         "delete": "Excluir conta",
+        "deleteWithHistory": "Eliminar conta e histórico",
         "deleting": "Excluindo…"
     },
     "CategoryConfirmDialog": {
