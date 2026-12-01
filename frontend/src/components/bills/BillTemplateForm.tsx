@@ -350,6 +350,7 @@ export default function BillTemplateForm({ initial, startPeriod, isDraft, paidDa
                   <div>
                     <label htmlFor="bill-end-period" className={labelClass}>{t("endPeriodLabel")}</label>
                     <MonthYearPicker id="bill-end-period" value={endPeriod} min={minEnd} onChange={setEndPeriod} />
+                    <p className="mt-1.5 text-xs text-slate-500 dark:text-slate-400">{t("endPeriodHint")}</p>
                     {/* Only warn when the cycle skips the chosen month; an aligned pick needs no echo */}
                     {endHint && !endHint.aligned && (
                       <p className="mt-1.5 text-xs text-amber-600 dark:text-amber-400">

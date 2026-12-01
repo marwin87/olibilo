@@ -175,6 +175,7 @@
         "notesLabel": "Notes",
         "notesPlaceholder": "Notes facultatives",
         "endPeriodLabel": "Dernier mois de paiement (facultatif)",
+        "endPeriodHint": "Fin définitive ? Indiquez le dernier mois de paiement. Simple pause ? Mettez plutôt la facture en pause depuis la liste.",
         "endPeriodAdjusted": "Le cycle saute ce mois – le dernier paiement aura lieu en {month}.",
         "cancel": "Annuler",
         "save": "Enregistrer",
@@ -727,7 +728,7 @@
     },
     "PauseConfirmDialog": {
         "title": "Mettre la facture en pause ?",
-        "description": "Cette facture ne générera plus de nouveaux paiements ni de rappels, et ses prochains paiements non réglés disparaîtront de Paiements. L'historique payé est conservé. La reprise est possible à tout moment.",
+        "description": "Cette facture ne générera plus de nouveaux paiements ni de rappels, et ses prochains paiements non réglés disparaîtront de Paiements. L'historique payé est conservé. La reprise est possible à tout moment. La pause sert à une interruption ; pour terminer une facture définitivement, indiquez son dernier mois de paiement en la modifiant.",
         "cancel": "Annuler",
         "pause": "Mettre en pause",
         "pausing": "Mise en pause…"
@@ -796,7 +797,7 @@
                 "q": "Comment mettre une facture en pause ?",
                 "s1": "Ouvrez <b>{bills}</b>.",
                 "s2": "Appuyez sur <b>{pause}</b> à côté de la facture et confirmez.",
-                "s3": "Plus de nouveaux paiements ni de rappels. Ce qui est déjà payé reste dans l’historique.",
+                "s3": "Plus de nouveaux paiements ni de rappels. Ce qui est déjà payé reste dans l’historique. La pause sert à une interruption ; pour terminer une facture définitivement, ouvrez <b>{edit}</b> et indiquez le dernier mois de paiement.",
                 "s4": "Rien n’a été payé ? Alors <b>{delete}</b> apparaît à côté de la facture. Une facture avec un paiement effectué ne peut être que mise en pause."
             },
             "resume": {
@@ -847,7 +848,7 @@
             "deletePayment": {
                 "q": "Comment supprimer un seul paiement ?",
                 "s1": "Appuyez sur <b>{deletePayment}</b> à côté et confirmez.",
-                "s2": "Les paiements suivants de cette facture restent. Pour arrêter complètement une facture, mettez-la en pause."
+                "s2": "Les paiements suivants de cette facture restent. Pour terminer une facture définitivement, indiquez son dernier mois de paiement dans <b>{edit}</b> ; pour une pause, mettez-la en pause."
             },
             "export": {
                 "q": "Comment télécharger les paiements (Excel ou PDF) ?",

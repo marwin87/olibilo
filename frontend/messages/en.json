@@ -175,6 +175,7 @@
         "notesLabel": "Notes",
         "notesPlaceholder": "Optional notes",
         "endPeriodLabel": "Last payment month (optional)",
+        "endPeriodHint": "Ending for good? Set the last payment month. Just a break? Pause the bill from the list instead.",
         "endPeriodAdjusted": "The cycle skips that month — the last payment will be in {month}.",
         "cancel": "Cancel",
         "save": "Save",
@@ -727,7 +728,7 @@
     },
     "PauseConfirmDialog": {
         "title": "Pause bill?",
-        "description": "No new payments or reminders will be created for this bill, and its unpaid upcoming payments disappear from Payments. Paid history stays. Resuming is possible at any time.",
+        "description": "No new payments or reminders will be created for this bill, and its unpaid upcoming payments disappear from Payments. Paid history stays. Resuming is possible at any time. Pause is for a break; to end a bill for good, set its last payment month in the bill's edit form.",
         "cancel": "Cancel",
         "pause": "Pause bill",
         "pausing": "Pausing…"
@@ -796,7 +797,7 @@
                 "q": "How is a bill paused?",
                 "s1": "Open <b>{bills}</b>.",
                 "s2": "Press <b>{pause}</b> next to the bill and confirm.",
-                "s3": "No new payments or reminders will come. What is already paid stays in the history.",
+                "s3": "No new payments or reminders will come. What is already paid stays in the history. Pause is for a break; to end a bill for good, open <b>{edit}</b> and set the last payment month.",
                 "s4": "Nothing was paid on it? Then <b>{delete}</b> is offered next to the bill. A bill with a paid payment can only be paused."
             },
             "resume": {
@@ -847,7 +848,7 @@
             "deletePayment": {
                 "q": "How is one payment removed?",
                 "s1": "Press <b>{deletePayment}</b> next to it and confirm.",
-                "s2": "The next payments of this bill stay. To stop a bill completely, pause it."
+                "s2": "The next payments of this bill stay. To stop a bill for good, set its last payment month in <b>{edit}</b>; for a break, pause it."
             },
             "export": {
                 "q": "How are payments downloaded (Excel or PDF)?",

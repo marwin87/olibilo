@@ -175,6 +175,7 @@
         "notesLabel": "Notas",
         "notesPlaceholder": "Notas opcionales",
         "endPeriodLabel": "Último mes de pago (opcional)",
+        "endPeriodHint": "¿Termina para siempre? Fija el último mes de pago. ¿Solo una pausa? Pausa la factura desde la lista.",
         "endPeriodAdjusted": "El ciclo omite ese mes: el último pago será en {month}.",
         "cancel": "Cancelar",
         "save": "Guardar",
@@ -727,7 +728,7 @@
     },
     "PauseConfirmDialog": {
         "title": "¿Pausar factura?",
-        "description": "Esta factura dejará de generar nuevos pagos y recordatorios, y sus próximos pagos sin pagar desaparecerán de Pagos. El historial pagado se conserva. Se puede reanudar en cualquier momento.",
+        "description": "Esta factura dejará de generar nuevos pagos y recordatorios, y sus próximos pagos sin pagar desaparecerán de Pagos. El historial pagado se conserva. Se puede reanudar en cualquier momento. Pausar es para un descanso; para terminar una factura del todo, fija su último mes de pago al editarla.",
         "cancel": "Cancelar",
         "pause": "Pausar factura",
         "pausing": "Pausando…"
@@ -796,7 +797,7 @@
                 "q": "¿Cómo se pausa una factura?",
                 "s1": "Abre <b>{bills}</b>.",
                 "s2": "Pulsa <b>{pause}</b> junto a la factura y confirma.",
-                "s3": "No llegarán nuevos pagos ni recordatorios. Lo que ya se pagó sigue en el historial.",
+                "s3": "No llegarán nuevos pagos ni recordatorios. Lo que ya se pagó sigue en el historial. Pausar es para un descanso; para terminar una factura del todo, abre <b>{edit}</b> y fija el último mes de pago.",
                 "s4": "¿No se pagó nada? Entonces junto a la factura aparece <b>{delete}</b>. Una factura con un pago ya pagado solo se puede pausar."
             },
             "resume": {
@@ -847,7 +848,7 @@
             "deletePayment": {
                 "q": "¿Cómo se quita un solo pago?",
                 "s1": "Pulsa <b>{deletePayment}</b> junto a él y confirma.",
-                "s2": "Los siguientes pagos de esa factura se mantienen. Para detener una factura del todo, páusala."
+                "s2": "Los siguientes pagos de esa factura se mantienen. Para terminar una factura del todo, fija su último mes de pago en <b>{edit}</b>; para un descanso, páusala."
             },
             "export": {
                 "q": "¿Cómo se descargan los pagos (Excel o PDF)?",

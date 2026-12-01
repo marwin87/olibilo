@@ -175,6 +175,7 @@
         "notesLabel": "Note",
         "notesPlaceholder": "Note facoltative",
         "endPeriodLabel": "Ultimo mese di pagamento (facoltativo)",
+        "endPeriodHint": "Finisce per sempre? Imposta l'ultimo mese di pagamento. Solo una pausa? Metti invece la bolletta in pausa dalla lista.",
         "endPeriodAdjusted": "Il ciclo salta quel mese: l'ultimo pagamento sarà a {month}.",
         "cancel": "Annulla",
         "save": "Salva",
@@ -727,7 +728,7 @@
     },
     "PauseConfirmDialog": {
         "title": "Mettere in pausa la bolletta?",
-        "description": "Questa bolletta non genererà più nuovi pagamenti né promemoria e i suoi prossimi pagamenti non saldati scompariranno da Pagamenti. Lo storico pagato resta. La ripresa è possibile in qualsiasi momento.",
+        "description": "Questa bolletta non genererà più nuovi pagamenti né promemoria e i suoi prossimi pagamenti non saldati scompariranno da Pagamenti. Lo storico pagato resta. La ripresa è possibile in qualsiasi momento. La pausa serve per un'interruzione; per chiudere una bolletta per sempre, imposta l'ultimo mese di pagamento nella modifica.",
         "cancel": "Annulla",
         "pause": "Metti in pausa",
         "pausing": "Messa in pausa…"
@@ -796,7 +797,7 @@
                 "q": "Come si mette in pausa una bolletta?",
                 "s1": "Apri <b>{bills}</b>.",
                 "s2": "Premi <b>{pause}</b> accanto alla bolletta e conferma.",
-                "s3": "Non arriveranno nuovi pagamenti né promemoria. Ciò che è già stato pagato resta nella cronologia.",
+                "s3": "Non arriveranno nuovi pagamenti né promemoria. Ciò che è già stato pagato resta nella cronologia. La pausa serve per un'interruzione; per chiudere una bolletta per sempre, apri <b>{edit}</b> e imposta l'ultimo mese di pagamento.",
                 "s4": "Non è stato pagato nulla? Allora accanto alla bolletta compare <b>{delete}</b>. Una bolletta con un pagamento effettuato si può solo mettere in pausa."
             },
             "resume": {
@@ -847,7 +848,7 @@
             "deletePayment": {
                 "q": "Come si toglie un singolo pagamento?",
                 "s1": "Premi <b>{deletePayment}</b> accanto e conferma.",
-                "s2": "I pagamenti successivi di quella bolletta restano. Per fermare del tutto una bolletta, metterla in pausa."
+                "s2": "I pagamenti successivi di quella bolletta restano. Per chiudere una bolletta per sempre, imposta l'ultimo mese di pagamento in <b>{edit}</b>; per una pausa, mettila in pausa."
             },
             "export": {
                 "q": "Come si scaricano i pagamenti (Excel o PDF)?",

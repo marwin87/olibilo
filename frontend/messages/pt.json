@@ -175,6 +175,7 @@
         "notesLabel": "Notas",
         "notesPlaceholder": "Notas opcionais",
         "endPeriodLabel": "Mês do último pagamento (opcional)",
+        "endPeriodHint": "Termina de vez? Defina o mês do último pagamento. Só uma pausa? Ponha antes a conta em pausa na lista.",
         "endPeriodAdjusted": "O ciclo salta esse mês — o último pagamento será em {month}.",
         "cancel": "Cancelar",
         "save": "Guardar",
@@ -727,7 +728,7 @@
     },
     "PauseConfirmDialog": {
         "title": "Pausar conta?",
-        "description": "Esta conta deixará de gerar novos pagamentos e lembretes, e os próximos pagamentos por pagar desaparecem de Pagamentos. O histórico pago fica guardado. Pode retomá-la a qualquer momento.",
+        "description": "Esta conta deixará de gerar novos pagamentos e lembretes, e os próximos pagamentos por pagar desaparecem de Pagamentos. O histórico pago fica guardado. Pode retomá-la a qualquer momento. A pausa serve para um intervalo; para terminar uma conta de vez, defina o mês do último pagamento ao editá-la.",
         "cancel": "Cancelar",
         "pause": "Pausar conta",
         "pausing": "A pausar…"
@@ -796,7 +797,7 @@
                 "q": "Como se coloca uma fatura em pausa?",
                 "s1": "Abra <b>{bills}</b>.",
                 "s2": "Toque em <b>{pause}</b> ao lado da fatura e confirme.",
-                "s3": "Não chegam novos pagamentos nem lembretes. O que já foi pago fica no histórico.",
+                "s3": "Não chegam novos pagamentos nem lembretes. O que já foi pago fica no histórico. A pausa serve para um intervalo; para terminar uma conta de vez, abra <b>{edit}</b> e defina o mês do último pagamento.",
                 "s4": "Nada foi pago? Então ao lado da conta aparece <b>{delete}</b>. Uma conta com um pagamento efetuado só pode ser pausada."
             },
             "resume": {
@@ -847,7 +848,7 @@
             "deletePayment": {
                 "q": "Como se retira um só pagamento?",
                 "s1": "Toque em <b>{deletePayment}</b> ao lado dele e confirme.",
-                "s2": "Os pagamentos seguintes dessa fatura ficam. Para parar uma fatura por completo, ponha-a em pausa."
+                "s2": "Os pagamentos seguintes dessa fatura ficam. Para parar uma fatura de vez, defina o mês do último pagamento em <b>{edit}</b>; para um intervalo, ponha-a em pausa."
             },
             "export": {
                 "q": "Como se descarregam os pagamentos (Excel ou PDF)?",

@@ -175,6 +175,7 @@
         "notesLabel": "Notities",
         "notesPlaceholder": "Optionele notities",
         "endPeriodLabel": "Maand van de laatste betaling (optioneel)",
+        "endPeriodHint": "Definitief stoppen? Stel de maand van de laatste betaling in. Alleen een pauze? Pauzeer de rekening dan in de lijst.",
         "endPeriodAdjusted": "De cyclus slaat die maand over — de laatste betaling is in {month}.",
         "cancel": "Annuleren",
         "save": "Opslaan",
@@ -727,7 +728,7 @@
     },
     "PauseConfirmDialog": {
         "title": "Rekening pauzeren?",
-        "description": "Voor deze rekening komen er geen nieuwe betalingen en herinneringen meer en de openstaande komende betalingen verdwijnen uit Betalingen. Betaalde geschiedenis blijft behouden. Hervatten kan op elk moment.",
+        "description": "Voor deze rekening komen er geen nieuwe betalingen en herinneringen meer en de openstaande komende betalingen verdwijnen uit Betalingen. Betaalde geschiedenis blijft behouden. Hervatten kan op elk moment. Pauzeren is voor een onderbreking; om een rekening definitief te beëindigen, stel je bij het bewerken de maand van de laatste betaling in.",
         "cancel": "Annuleren",
         "pause": "Rekening pauzeren",
         "pausing": "Bezig met pauzeren…"
@@ -796,7 +797,7 @@
                 "q": "Hoe wordt een rekening gepauzeerd?",
                 "s1": "Open <b>{bills}</b>.",
                 "s2": "Tik naast de rekening op <b>{pause}</b> en bevestig.",
-                "s3": "Er komen geen nieuwe betalingen of herinneringen. Wat al betaald is, blijft in de geschiedenis.",
+                "s3": "Er komen geen nieuwe betalingen of herinneringen. Wat al betaald is, blijft in de geschiedenis. Pauzeren is voor een onderbreking; om een rekening definitief te beëindigen, open je <b>{edit}</b> en stel je de maand van de laatste betaling in.",
                 "s4": "Is er niets betaald? Dan staat naast de rekening <b>{delete}</b>. Een rekening met een betaalde betaling kan alleen worden gepauzeerd."
             },
             "resume": {
@@ -847,7 +848,7 @@
             "deletePayment": {
                 "q": "Hoe wordt één betaling verwijderd?",
                 "s1": "Tik ernaast op <b>{deletePayment}</b> en bevestig.",
-                "s2": "De volgende betalingen van deze rekening blijven. Een rekening helemaal stoppen? Pauzeer hem dan."
+                "s2": "De volgende betalingen van deze rekening blijven. Om een rekening definitief te stoppen, stel je bij <b>{edit}</b> de maand van de laatste betaling in; voor een pauze pauzeer je hem."
             },
             "export": {
                 "q": "Hoe worden betalingen gedownload (Excel of PDF)?",

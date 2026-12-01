@@ -175,6 +175,7 @@
         "notesLabel": "Notizen",
         "notesPlaceholder": "Optionale Notizen",
         "endPeriodLabel": "Letzter Zahlungsmonat (optional)",
+        "endPeriodHint": "Endgültig beenden? Letzten Zahlungsmonat festlegen. Nur eine Pause? Die Rechnung stattdessen in der Liste pausieren.",
         "endPeriodAdjusted": "Der Zyklus überspringt diesen Monat – die letzte Zahlung ist im {month}.",
         "cancel": "Abbrechen",
         "save": "Speichern",
@@ -727,7 +728,7 @@
     },
     "PauseConfirmDialog": {
         "title": "Rechnung pausieren?",
-        "description": "Für diese Rechnung gibt es keine neuen Zahlungen und Erinnerungen mehr, und ihre unbezahlten kommenden Zahlungen verschwinden aus Zahlungen. Bezahlte Zahlungen bleiben erhalten. Eine Fortsetzung ist jederzeit möglich.",
+        "description": "Für diese Rechnung gibt es keine neuen Zahlungen und Erinnerungen mehr, und ihre unbezahlten kommenden Zahlungen verschwinden aus Zahlungen. Bezahlte Zahlungen bleiben erhalten. Eine Fortsetzung ist jederzeit möglich. Pausieren ist für eine Unterbrechung; um eine Rechnung endgültig zu beenden, lege beim Bearbeiten den letzten Zahlungsmonat fest.",
         "cancel": "Abbrechen",
         "pause": "Rechnung pausieren",
         "pausing": "Pausiere…"
@@ -796,7 +797,7 @@
                 "q": "Wie wird eine Rechnung pausiert?",
                 "s1": "Öffne <b>{bills}</b>.",
                 "s2": "Tippe neben der Rechnung auf <b>{pause}</b> und bestätige.",
-                "s3": "Es kommen keine neuen Zahlungen oder Erinnerungen mehr. Was schon bezahlt wurde, bleibt im Verlauf.",
+                "s3": "Es kommen keine neuen Zahlungen oder Erinnerungen mehr. Was schon bezahlt wurde, bleibt im Verlauf. Pausieren ist für eine Unterbrechung; um eine Rechnung endgültig zu beenden, öffne <b>{edit}</b> und lege den letzten Zahlungsmonat fest.",
                 "s4": "Wurde nichts bezahlt? Dann gibt es neben der Rechnung <b>{delete}</b>. Eine Rechnung mit bezahlter Zahlung kann nur pausiert werden."
             },
             "resume": {
@@ -847,7 +848,7 @@
             "deletePayment": {
                 "q": "Wie wird eine einzelne Zahlung entfernt?",
                 "s1": "Tippe daneben auf <b>{deletePayment}</b> und bestätige.",
-                "s2": "Die nächsten Zahlungen dieser Rechnung bleiben. Um eine Rechnung ganz zu stoppen, sie pausieren."
+                "s2": "Die nächsten Zahlungen dieser Rechnung bleiben. Um eine Rechnung endgültig zu beenden, lege unter <b>{edit}</b> den letzten Zahlungsmonat fest; für eine Pause pausiere sie."
             },
             "export": {
                 "q": "Wie werden Zahlungen heruntergeladen (Excel oder PDF)?",

@@ -175,6 +175,7 @@
         "notesLabel": "Notatki",
         "notesPlaceholder": "Opcjonalne notatki",
         "endPeriodLabel": "Ostatni miesiąc płatności (opcjonalnie)",
+        "endPeriodHint": "Kończysz na stałe? Ustaw ostatni miesiąc płatności. Tylko przerwa? Wstrzymaj rachunek na liście.",
         "endPeriodAdjusted": "Cykl pomija ten miesiąc — ostatnia płatność będzie w {month}.",
         "cancel": "Anuluj",
         "save": "Zapisz",
@@ -727,7 +728,7 @@
     },
     "PauseConfirmDialog": {
         "title": "Wstrzymać rachunek?",
-        "description": "Rachunek przestanie generować nowe płatności i przypomnienia, a jego nieopłacone nadchodzące płatności znikną z listy Płatności. Opłacona historia zostaje. Wznowienie jest możliwe w każdej chwili.",
+        "description": "Rachunek przestanie generować nowe płatności i przypomnienia, a jego nieopłacone nadchodzące płatności znikną z listy Płatności. Opłacona historia zostaje. Wznowienie jest możliwe w każdej chwili. Wstrzymanie służy do przerwy; żeby zakończyć rachunek na stałe, ustaw ostatni miesiąc płatności w jego edycji.",
         "cancel": "Anuluj",
         "pause": "Wstrzymaj rachunek",
         "pausing": "Wstrzymywanie…"
@@ -796,7 +797,7 @@
                 "q": "Jak wstrzymać rachunek?",
                 "s1": "Wejdź w <b>{bills}</b>.",
                 "s2": "Naciśnij <b>{pause}</b> przy rachunku i potwierdź.",
-                "s3": "Nie pojawią się nowe płatności ani przypomnienia. To, co już zapłacone, zostaje w historii.",
+                "s3": "Nie pojawią się nowe płatności ani przypomnienia. To, co już zapłacone, zostaje w historii. Wstrzymanie służy do przerwy; żeby zakończyć rachunek na stałe, kliknij <b>{edit}</b> i ustaw ostatni miesiąc płatności.",
                 "s4": "Nic nie zapłacono? Wtedy obok rachunku jest przycisk <b>{delete}</b>. Rachunek z zapłaconą płatnością można tylko wstrzymać."
             },
             "resume": {
@@ -847,7 +848,7 @@
             "deletePayment": {
                 "q": "Jak usunąć jedną płatność?",
                 "s1": "Naciśnij <b>{deletePayment}</b> przy niej i potwierdź.",
-                "s2": "Kolejne płatności tego rachunku zostają. Żeby całkiem zatrzymać rachunek, wstrzymaj go."
+                "s2": "Kolejne płatności tego rachunku zostają. Żeby zakończyć rachunek na stałe, ustaw w <b>{edit}</b> ostatni miesiąc płatności; na przerwę wstrzymaj go."
             },
             "export": {
                 "q": "Jak pobrać płatności (Excel lub PDF)?",
