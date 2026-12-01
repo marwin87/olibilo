@@ -14,7 +14,7 @@ export const VIEW_STATE_KEYS = {
   billsSearch: "bills-search",
   billsCategories: "bills-categories",
   billsSort: "bills-sort",
-  billsShowPaused: "bills-show-paused",
+  billsShowEnded: "bills-show-ended",
   dashboardOpen: "dashboard-open",
 } as const;
 

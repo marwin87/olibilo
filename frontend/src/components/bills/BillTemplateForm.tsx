@@ -41,6 +41,12 @@ function lastPayment(start: string, end: string, step: number) {
   return { year: Math.floor(total / 12), month: (total % 12) + 1, aligned: diff % step === 0 };
 }
 
+function nextMonth(ym: string): string {
+  const [y, m] = ym.split("-").map(Number);
+  const total = y * 12 + m; // zero-based month index + 1
+  return `${Math.floor(total / 12)}-${String((total % 12) + 1).padStart(2, "0")}`;
+}
+
 interface Errors {
   name?: string;
   amount?: string;
@@ -89,10 +95,13 @@ export default function BillTemplateForm({ initial, startPeriod, isDraft, paidDa
   );
   const [notes, setNotes] = useState(initial?.notes ?? "");
   const [endPeriod, setEndPeriod] = useState(initial?.end_period ?? "");
+  const [resumePeriod, setResumePeriod] = useState(initial?.resume_period ?? "");
+  // A return only makes sense after the end; a later pick of an earlier end drops it.
+  const resumeOk = !!endPeriod && !!resumePeriod && resumePeriod > endPeriod;
   const [errors, setErrors] = useState<Errors>({});
   const [submitAttempted, setSubmitAttempted] = useState(false);
   const [saving, setSaving] = useState(false);
-  const [extrasOpen, setExtrasOpen] = useState(Boolean(initial?.end_period || initial?.notes));
+  const [extrasOpen, setExtrasOpen] = useState(Boolean(initial?.notes));
   const [apiError, setApiError] = useState<string | null>(null);
 
   const isRecurring = RECURRING_FREQUENCIES.includes(frequency);
@@ -115,6 +124,7 @@ export default function BillTemplateForm({ initial, startPeriod, isDraft, paidDa
     days: dueDays,
     dates,
     end: isRecurring ? endPeriod || null : null,
+    resume: isRecurring && resumeOk ? resumePeriod : null,
     today: todayStr,
   });
   const dateFormat = new Intl.DateTimeFormat(locale, { day: "numeric", month: "long", year: "numeric" });
@@ -167,6 +177,7 @@ export default function BillTemplateForm({ initial, startPeriod, isDraft, paidDa
           ? { dates, due_day: null, due_days: null, due_month: null }
           : { due_days: dueDays, due_day: dueDays[0], due_month: startMonth, start_period: startYm }),
         end_period: isRecurring ? endPeriod || null : null,
+        resume_period: isRecurring && resumeOk ? resumePeriod : null,
         notes: notes.trim() || null,
       };
       await onSave(payload);
@@ -328,6 +339,35 @@ export default function BillTemplateForm({ initial, startPeriod, isDraft, paidDa
                     />
                     <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">{t("daysHint")}</p>
                   </div>
+                  {isRecurring && (
+                    <div>
+                      <label htmlFor="bill-end-period" className={labelClass}>{t("endPeriodLabel")}</label>
+                      <MonthYearPicker id="bill-end-period" value={endPeriod} min={minEnd} onChange={setEndPeriod} />
+                      <p className="mt-1.5 text-xs text-slate-500 dark:text-slate-400">{t("endPeriodHint")}</p>
+                      {/* Only warn when the cycle skips the chosen month; an aligned pick needs no echo */}
+                      {endHint && !endHint.aligned && (
+                        <p className="mt-1.5 text-xs text-amber-600 dark:text-amber-400">
+                          {t("endPeriodAdjusted", {
+                            month: new Intl.DateTimeFormat(locale, { month: "long", year: "numeric" }).format(
+                              new Date(endHint.year, endHint.month - 1, 1),
+                            ),
+                          })}
+                        </p>
+                      )}
+                      {endPeriod && (
+                        <div className="mt-3">
+                          <label htmlFor="bill-resume-period" className={labelClass}>{t("resumePeriodLabel")}</label>
+                          <MonthYearPicker
+                            id="bill-resume-period"
+                            value={resumePeriod}
+                            min={nextMonth(endPeriod)}
+                            onChange={setResumePeriod}
+                          />
+                          <p className="mt-1.5 text-xs text-slate-500 dark:text-slate-400">{t("resumePeriodHint")}</p>
+                        </div>
+                      )}
+                    </div>
+                  )}
                 </>
               )}
               {errors.days && <p className="text-xs text-red-500">{errors.days}</p>}
@@ -346,23 +386,6 @@ export default function BillTemplateForm({ initial, startPeriod, isDraft, paidDa
                 {t("moreOptions")}
               </summary>
               <div className="mt-3 flex flex-col gap-4">
-                {isRecurring && (
-                  <div>
-                    <label htmlFor="bill-end-period" className={labelClass}>{t("endPeriodLabel")}</label>
-                    <MonthYearPicker id="bill-end-period" value={endPeriod} min={minEnd} onChange={setEndPeriod} />
-                    <p className="mt-1.5 text-xs text-slate-500 dark:text-slate-400">{t("endPeriodHint")}</p>
-                    {/* Only warn when the cycle skips the chosen month; an aligned pick needs no echo */}
-                    {endHint && !endHint.aligned && (
-                      <p className="mt-1.5 text-xs text-amber-600 dark:text-amber-400">
-                        {t("endPeriodAdjusted", {
-                          month: new Intl.DateTimeFormat(locale, { month: "long", year: "numeric" }).format(
-                            new Date(endHint.year, endHint.month - 1, 1),
-                          ),
-                        })}
-                      </p>
-                    )}
-                  </div>
-                )}
                 <div>
                   <label htmlFor="bill-notes" className={labelClass}>{t("notesLabel")}</label>
                   <textarea

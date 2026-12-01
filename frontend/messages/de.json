@@ -120,17 +120,13 @@
         "collapseAll": "Alle einklappen",
         "expandAll": "Alle ausklappen",
         "emptyHelp": "Eine Rechnung ist jede Zahlung: monatlich, jährlich oder einmalig. Einmal hinzufügen, und sie erscheint unter „Zu zahlen“.",
-        "billPaused": "„{name}“ pausiert",
-        "billResumed": "„{name}“ fortgesetzt",
         "billActivated": "„{name}“ ist aktiv – Zahlungen erzeugt",
         "activateError": "Zahlungen konnten nicht erzeugt werden.",
-        "showPaused": "Pausierte zeigen",
-        "paused": "Pausiert",
-        "resumeError": "Rechnung konnte nicht fortgesetzt werden.",
-        "hidePaused": "Pausierte ausblenden",
-        "allPaused": "Alle Rechnungen sind pausiert",
-        "allPausedHelp": "Pausierte Rechnungen erzeugen keine Zahlungen oder Erinnerungen. Zeige sie an, um eine fortzusetzen, oder füge eine neue Rechnung hinzu.",
-        "billDeleted": "„{name}“ gelöscht"
+        "billDeleted": "„{name}“ gelöscht",
+        "showEnded": "Beendete anzeigen",
+        "hideEnded": "Beendete ausblenden",
+        "allEnded": "Alle Rechnungen sind beendet",
+        "allEndedHelp": "Beendete Rechnungen erzeugen keine Zahlungen oder Erinnerungen, ihr Verlauf bleibt unter Zahlungen. Zeige sie an oder füge eine neue Rechnung hinzu."
     },
     "BillTemplateForm": {
         "sectionWhat": "Was zahlst du?",
@@ -139,7 +135,7 @@
         "sectionWhenHint": "Wie oft und an welchen Tagen",
         "sectionExtras": "Zusätzlich",
         "sectionExtrasHint": "Nichts davon ist erforderlich",
-        "moreOptions": "Enddatum und Notizen",
+        "moreOptions": "Notizen",
         "summaryTitle": "Zusammenfassung",
         "summaryNoName": "Neue Rechnung",
         "summaryDays": "Tag {days}",
@@ -175,8 +171,10 @@
         "notesLabel": "Notizen",
         "notesPlaceholder": "Optionale Notizen",
         "endPeriodLabel": "Letzter Zahlungsmonat (optional)",
-        "endPeriodHint": "Endgültig beenden? Letzten Zahlungsmonat festlegen. Nur eine Pause? Die Rechnung stattdessen in der Liste pausieren.",
+        "endPeriodHint": "Endgültig beenden? Letzten Zahlungsmonat festlegen. Pause? Dann auch den Monat wählen, in dem die Zahlungen zurückkehren.",
         "endPeriodAdjusted": "Der Zyklus überspringt diesen Monat – die letzte Zahlung ist im {month}.",
+        "resumePeriodLabel": "Zahlungen kehren zurück ab (optional)",
+        "resumePeriodHint": "Leer lassen, wenn die Rechnung endgültig vorbei ist. Die Monate dazwischen bleiben leer.",
         "cancel": "Abbrechen",
         "save": "Speichern",
         "saving": "Speichern…",
@@ -184,16 +182,15 @@
     },
     "BillTemplateRow": {
         "draft": "Entwurf",
+        "paused": "Pausiert",
+        "ended": "Beendet",
         "generatePayments": "Zahlungen erzeugen",
         "dueOn": "Fällig am",
         "lastPayment": "Letzte Zahlung: {month}",
+        "resumes": "Wieder ab: {month}",
         "close": "Schließen",
         "edit": "Bearbeiten",
-        "pause": "Pausieren",
-        "resume": "Fortsetzen",
-        "delete": "Löschen",
-        "deleteHint": "Nichts wurde bezahlt, daher kann sie gelöscht werden.",
-        "keepHint": "Kann nicht gelöscht werden: mindestens eine Zahlung wurde bezahlt."
+        "delete": "Löschen"
     },
     "RestoreDeletedDialog": {
         "title": "Gelöschte Zahlungen wiederherstellen?",
@@ -299,8 +296,7 @@
         "cancel": "Abbrechen",
         "confirm": "Zahlung zurücksetzen",
         "reverting": "Wird rückgängig gemacht…",
-        "revertFailed": "Zahlung konnte nicht rückgängig gemacht werden.",
-        "billPaused": "Diese Rechnung ist pausiert. Setze sie zuerst fort, um diese Zahlung zurückzusetzen."
+        "revertFailed": "Zahlung konnte nicht rückgängig gemacht werden."
     },
     "MarkPaidDialog": {
         "title": "Als bezahlt markieren",
@@ -726,26 +722,12 @@
         "sending": "Wird gesendet…",
         "failed": "E-Mail konnte nicht gesendet werden."
     },
-    "PauseConfirmDialog": {
-        "title": "Rechnung pausieren?",
-        "description": "Für diese Rechnung gibt es keine neuen Zahlungen und Erinnerungen mehr, und ihre unbezahlten kommenden Zahlungen verschwinden aus Zahlungen. Bezahlte Zahlungen bleiben erhalten. Eine Fortsetzung ist jederzeit möglich. Pausieren ist für eine Unterbrechung; um eine Rechnung endgültig zu beenden, lege beim Bearbeiten den letzten Zahlungsmonat fest.",
-        "cancel": "Abbrechen",
-        "pause": "Rechnung pausieren",
-        "pausing": "Pausiere…"
-    },
     "ActivateConfirmDialog": {
         "title": "Zahlungen erzeugen?",
         "description": "Die Zahlungen werden jetzt ab dem Startmonat erzeugt, weitere entstehen automatisch. Der Startmonat einer monatlichen Rechnung kann danach nicht mehr geändert werden.",
         "cancel": "Abbrechen",
         "confirm": "Zahlungen erzeugen",
         "activating": "Wird erzeugt…"
-    },
-    "ResumeConfirmDialog": {
-        "title": "Rechnung fortsetzen?",
-        "description": "Diese Rechnung kehrt in die Liste zurück und ihre kommenden Zahlungen erscheinen wieder. Monate, die während der Pause vergangen sind, bleiben leer. Ein bereits vergangener letzter Zahlungsmonat wird entfernt.",
-        "cancel": "Abbrechen",
-        "resume": "Rechnung fortsetzen",
-        "resuming": "Setze fort…"
     },
     "Help": {
         "button": "Hilfe",
@@ -781,7 +763,7 @@
                 "q": "Was bedeutet „Entwurf“ bei einer Rechnung?",
                 "s1": "Eine neue Rechnung startet als <b>{draft}</b>. Sie hat noch keine Zahlungen und kann in Ruhe geprüft und geändert werden.",
                 "s2": "<b>{generatePayments}</b> drücken und bestätigen. Die Zahlungen werden ab dem Startmonat angelegt, neue kommen automatisch dazu. Danach lässt sich der Startmonat einer monatlichen Rechnung nicht mehr ändern.",
-                "s3": "Eine Rechnung, bei der nichts bezahlt wurde (ein Entwurf oder eine pausierte ohne bezahlte Zahlung), kann mit <b>{delete}</b> entfernt werden."
+                "s3": "Eine Rechnung, auf der nichts bezahlt wurde, lässt sich mit <b>{delete}</b> entfernen."
             },
             "repeat": {
                 "q": "Die Rechnung kommt nicht monatlich. Was tun?",
@@ -793,17 +775,12 @@
                 "s1": "Öffne <b>{bills}</b> und tippe neben der Rechnung auf <b>{edit}</b>.",
                 "s2": "Ändern, was nötig ist, und speichern."
             },
-            "pause": {
-                "q": "Wie wird eine Rechnung pausiert?",
-                "s1": "Öffne <b>{bills}</b>.",
-                "s2": "Tippe neben der Rechnung auf <b>{pause}</b> und bestätige.",
-                "s3": "Es kommen keine neuen Zahlungen oder Erinnerungen mehr. Was schon bezahlt wurde, bleibt im Verlauf. Pausieren ist für eine Unterbrechung; um eine Rechnung endgültig zu beenden, öffne <b>{edit}</b> und lege den letzten Zahlungsmonat fest.",
-                "s4": "Wurde nichts bezahlt? Dann gibt es neben der Rechnung <b>{delete}</b>. Eine Rechnung mit bezahlter Zahlung kann nur pausiert werden."
-            },
-            "resume": {
-                "q": "Wie wird eine pausierte Rechnung zurückgeholt?",
-                "s1": "Öffne <b>{bills}</b> und tippe auf <b>{showPaused}</b>.",
-                "s2": "Tippe neben der Rechnung auf <b>{resume}</b>. Neue Zahlungen starten wieder."
+            "stopBill": {
+                "q": "Wie wird eine Rechnung beendet oder pausiert?",
+                "s1": "Öffne <b>{bills}</b> und drücke bei der Rechnung auf <b>{edit}</b>.",
+                "s2": "Lege den letzten Zahlungsmonat fest. Danach kommen keine Zahlungen oder Erinnerungen mehr, und was schon bezahlt wurde, bleibt im Verlauf. Eine beendete Rechnung verschwindet aus der Liste; mit <b>{showEnded}</b> wird sie wieder angezeigt.",
+                "s3": "Nur eine Pause? Lege auch den Monat fest, in dem die Zahlungen zurückkehren. Die Monate dazwischen bleiben leer.",
+                "s4": "Nichts bezahlt? Dann gibt es neben der Rechnung <b>{delete}</b>."
             },
             "dashboard": {
                 "q": "Was zeigt die Startseite?",
@@ -842,13 +819,12 @@
             "revert": {
                 "q": "Eine Rechnung wurde versehentlich als bezahlt markiert",
                 "s1": "Öffne <b>{payments}</b> und suche die Rechnung.",
-                "s2": "Tippe auf <b>{revert}</b>. Die Rechnung ist wieder unbezahlt.",
-                "s3": "Rechnung pausiert? Setze sie zuerst fort (siehe, wie eine pausierte Rechnung zurückgeholt wird)."
+                "s2": "Tippe auf <b>{revert}</b>. Die Rechnung ist wieder unbezahlt."
             },
             "deletePayment": {
                 "q": "Wie wird eine einzelne Zahlung entfernt?",
                 "s1": "Tippe daneben auf <b>{deletePayment}</b> und bestätige.",
-                "s2": "Die nächsten Zahlungen dieser Rechnung bleiben. Um eine Rechnung endgültig zu beenden, lege unter <b>{edit}</b> den letzten Zahlungsmonat fest; für eine Pause pausiere sie."
+                "s2": "Die nächsten Zahlungen dieser Rechnung bleiben. Um eine Rechnung zu stoppen, lege unter <b>{edit}</b> den letzten Zahlungsmonat fest."
             },
             "export": {
                 "q": "Wie werden Zahlungen heruntergeladen (Excel oder PDF)?",

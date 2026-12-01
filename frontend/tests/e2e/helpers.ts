@@ -129,7 +129,7 @@ export async function createBillViaApi(
   page: Page,
   name: string,
   categoryId?: number,
-  opts: { currency?: string; amount?: string } = {},
+  opts: { currency?: string; amount?: string; startPeriod?: string } = {},
 ): Promise<number> {
   const category_id = categoryId ?? (await categoryIdBySlug(page, 'utilities'));
   const res = await page.request.post(`${API}/bills`, {
@@ -140,6 +140,7 @@ export async function createBillViaApi(
       amount: opts.amount ?? '99.99',
       currency: opts.currency ?? 'PLN',
       due_day: 15,
+      ...(opts.startPeriod ? { start_period: opts.startPeriod } : {}),
     },
     headers: { 'Content-Type': 'application/json', ...(await getCsrfHeader(page)) },
   });
@@ -208,13 +209,21 @@ export async function activateViaApi(page: Page, id: number): Promise<void> {
   }
 }
 
-/** Pauses a bill via API. */
-export async function pauseViaApi(page: Page, id: number): Promise<void> {
-  const res = await page.request.post(`${API}/bills/${id}/archive`, {
-    headers: await getCsrfHeader(page),
+/** YYYY-MM of the month `offset` months from now (negative = past). */
+export function monthOffset(offset: number): string {
+  const d = new Date();
+  const idx = d.getUTCFullYear() * 12 + d.getUTCMonth() + offset;
+  return `${Math.floor(idx / 12)}-${String((idx % 12) + 1).padStart(2, '0')}`;
+}
+
+/** Ends a bill after `end` (YYYY-MM), optionally bringing payments back from `resume`. */
+export async function endBillViaApi(page: Page, id: number, end: string, resume?: string): Promise<void> {
+  const res = await page.request.patch(`${API}/bills/${id}`, {
+    data: { end_period: end, resume_period: resume ?? null },
+    headers: { 'Content-Type': 'application/json', ...(await getCsrfHeader(page)) },
   });
   if (!res.ok()) {
-    throw new Error(`Pause failed: ${res.status()} — ${await res.text()}`);
+    throw new Error(`End bill failed: ${res.status()} — ${await res.text()}`);
   }
 }
 

@@ -99,18 +99,12 @@ def test_lost_activation_race_is_409_not_500(client, monkeypatch):
     assert len(client.get("/bills/payments", headers=auth(tok)).json()) >= 1
 
 
-def test_draft_cannot_be_paused_and_stays_a_draft(client):
+def test_draft_stays_a_draft_until_activated(client):
     tok = register_and_login(client, "d8@test.com")
-    bill = _draft(client, tok, due_month=1)
-    r = client.post(f"/bills/{bill['id']}/archive", headers=auth(tok))
-    assert r.status_code == 409
+    _draft(client, tok, due_month=1)
     listed = client.get("/bills", headers=auth(tok)).json()
     assert [b["status"] for b in listed] == ["draft"]
     assert _payments(client, tok) == []
-    assert (
-        client.post(f"/bills/{bill['id']}/activate", headers=auth(tok)).status_code
-        == 200
-    )
 
 
 def test_draft_can_be_deleted(client):
@@ -121,42 +115,38 @@ def test_draft_can_be_deleted(client):
     assert client.get("/bills", headers=auth(tok)).json() == []
 
 
-def test_activated_bill_cannot_be_deleted(client):
+def test_activated_bill_with_nothing_paid_can_be_deleted(client):
     tok = register_and_login(client, "d-del2@test.com")
     bill = _draft(client, tok)
     client.post(f"/bills/{bill['id']}/activate", headers=auth(tok))
     r = client.delete(f"/bills/{bill['id']}", headers=auth(tok))
-    assert r.status_code == 409
+    assert r.status_code == 204
 
 
-def _live_paused(client, tok, *, pay=False, **overrides) -> int:
-    """An activated bill with this month's payment, optionally paid, then paused."""
+def _live(client, tok, *, pay=False, **overrides) -> int:
+    """An activated bill with this month's payment, optionally paid."""
     bill = _draft(client, tok, **overrides)
     client.post(f"/bills/{bill['id']}/activate", headers=auth(tok))
     if pay:
         pid = _payments(client, tok)[0]["id"]
         r = client.post(f"/bills/payments/{pid}/pay", json={}, headers=auth(tok))
         assert r.status_code == 200, r.text
-    client.post(f"/bills/{bill['id']}/archive", headers=auth(tok))
     return bill["id"]
 
 
-def test_active_bill_must_be_paused_before_it_can_be_deleted(client):
+def test_active_bill_without_payments_yet_can_be_deleted(client):
     tok = register_and_login(client, "d-del3@test.com")
     # Annual, first period still ahead: live but owns no payment yet.
     ahead = today_utc().month % 12 + 1
     empty = _draft(client, tok, frequency="annual", due_month=ahead)
     client.post(f"/bills/{empty['id']}/activate", headers=auth(tok))
     assert _payments(client, tok) == []
-    assert client.delete(f"/bills/{empty['id']}", headers=auth(tok)).status_code == 409
-    client.post(f"/bills/{empty['id']}/archive", headers=auth(tok))
     assert client.delete(f"/bills/{empty['id']}", headers=auth(tok)).status_code == 204
 
 
-def test_paused_bill_with_only_unpaid_payments_can_be_deleted(client, db_session):
+def test_bill_with_only_unpaid_payments_can_be_deleted(client, db_session):
     tok = register_and_login(client, "d-del5@test.com")
-    bill_id = _live_paused(client, tok)
-    assert _payments(client, tok) == []  # hidden by pausing, but the rows exist
+    bill_id = _live(client, tok)
     rows = db_session.query(PaymentInstance).filter_by(bill_id=bill_id)
     assert rows.count() > 0
     db_session.rollback()  # end the read transaction so the delete can write
@@ -165,13 +155,13 @@ def test_paused_bill_with_only_unpaid_payments_can_be_deleted(client, db_session
     assert rows.count() == 0
 
 
-def test_paused_bill_with_a_paid_payment_cannot_be_deleted(client):
+def test_bill_with_a_paid_payment_cannot_be_deleted(client):
     tok = register_and_login(client, "d-del6@test.com")
-    bill_id = _live_paused(client, tok, pay=True)
+    bill_id = _live(client, tok, pay=True)
     assert len(_payments(client, tok)) == 1  # paid history stays visible
 
     assert client.delete(f"/bills/{bill_id}", headers=auth(tok)).status_code == 409
-    bills = client.get("/bills?include_archived=true", headers=auth(tok)).json()
+    bills = client.get("/bills", headers=auth(tok)).json()
     assert [b["can_delete"] for b in bills] == [False]
 
 
@@ -182,7 +172,6 @@ def test_a_paid_payment_the_user_deleted_is_not_history(client):
     pid = _payments(client, tok)[0]["id"]
     client.post(f"/bills/payments/{pid}/pay", json={}, headers=auth(tok))
     client.delete(f"/bills/payments/{pid}", headers=auth(tok))
-    client.post(f"/bills/{bill['id']}/archive", headers=auth(tok))
 
     assert client.delete(f"/bills/{bill['id']}", headers=auth(tok)).status_code == 204
 
@@ -196,7 +185,7 @@ def test_list_reports_can_delete(client):
         b["name"]: b["can_delete"]
         for b in client.get("/bills", headers=auth(tok)).json()
     }
-    assert flags == {"Empty": True, "Live": False}
+    assert flags == {"Empty": True, "Live": True}  # nothing paid on either
 
 
 def test_activate_creates_current_month_payment_without_sync(client):

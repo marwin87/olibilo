@@ -50,7 +50,7 @@ export default function OnboardingChecklist({ currentMonth }: { currentMonth: st
 
   useEffect(() => {
     let cancelled = false;
-    Promise.all([fetchBills(true), fetchTrend(currentMonth), fetchMe()])
+    Promise.all([fetchBills(), fetchTrend(currentMonth), fetchMe()])
       .then(([bills, trend, me]) => {
         if (cancelled) return;
         setEmail(me.email);

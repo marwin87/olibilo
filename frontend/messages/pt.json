@@ -120,17 +120,13 @@
         "collapseAll": "Recolher tudo",
         "expandAll": "Expandir tudo",
         "emptyHelp": "Uma fatura é tudo o que paga: todos os meses, todos os anos ou uma só vez. Adicione-a uma vez e aparece em «A pagar».",
-        "billPaused": "“{name}” em pausa",
-        "billResumed": "“{name}” retomada",
         "billActivated": "“{name}” ativado — pagamentos gerados",
         "activateError": "Não foi possível gerar os pagamentos.",
-        "showPaused": "Mostrar em pausa",
-        "paused": "Em pausa",
-        "resumeError": "Não foi possível retomar a conta.",
-        "hidePaused": "Ocultar em pausa",
-        "allPaused": "Todas as contas estão em pausa",
-        "allPausedHelp": "As contas em pausa não geram pagamentos nem lembretes. Mostre-as para retomar uma ou adicione uma nova conta.",
-        "billDeleted": "“{name}” excluída"
+        "billDeleted": "“{name}” excluída",
+        "showEnded": "Mostrar terminadas",
+        "hideEnded": "Ocultar terminadas",
+        "allEnded": "Todas as contas terminaram",
+        "allEndedHelp": "As contas terminadas não criam pagamentos nem lembretes e o histórico fica em Pagamentos. Mostre-as ou adicione uma conta nova."
     },
     "BillTemplateForm": {
         "sectionWhat": "O que paga?",
@@ -139,7 +135,7 @@
         "sectionWhenHint": "Com que frequência e em que dias",
         "sectionExtras": "Extras",
         "sectionExtrasHint": "Nada disto é obrigatório",
-        "moreOptions": "Data de fim e notas",
+        "moreOptions": "Notas",
         "summaryTitle": "Resumo",
         "summaryNoName": "Nova conta",
         "summaryDays": "dia {days}",
@@ -175,8 +171,10 @@
         "notesLabel": "Notas",
         "notesPlaceholder": "Notas opcionais",
         "endPeriodLabel": "Mês do último pagamento (opcional)",
-        "endPeriodHint": "Termina de vez? Defina o mês do último pagamento. Só uma pausa? Ponha antes a conta em pausa na lista.",
+        "endPeriodHint": "Termina de vez? Defina o mês do último pagamento. Uma pausa? Escolha também o mês em que os pagamentos voltam.",
         "endPeriodAdjusted": "O ciclo salta esse mês — o último pagamento será em {month}.",
+        "resumePeriodLabel": "Os pagamentos voltam em (opcional)",
+        "resumePeriodHint": "Deixe vazio se a conta terminou de vez. Os meses pelo meio ficam vazios.",
         "cancel": "Cancelar",
         "save": "Guardar",
         "saving": "A guardar…",
@@ -184,16 +182,15 @@
     },
     "BillTemplateRow": {
         "draft": "Rascunho",
+        "paused": "Em pausa",
+        "ended": "Terminada",
         "generatePayments": "Gerar pagamentos",
         "dueOn": "Vence em",
         "lastPayment": "Último pagamento: {month}",
+        "resumes": "Retoma: {month}",
         "close": "Fechar",
         "edit": "Editar",
-        "pause": "Pausar",
-        "resume": "Retomar",
-        "delete": "Excluir",
-        "deleteHint": "Nada foi pago, por isso pode ser excluída.",
-        "keepHint": "Não pode ser excluída: pelo menos um pagamento foi pago."
+        "delete": "Excluir"
     },
     "RestoreDeletedDialog": {
         "title": "Restaurar pagamentos eliminados?",
@@ -299,8 +296,7 @@
         "cancel": "Cancelar",
         "confirm": "Reverter pagamento",
         "reverting": "A reverter…",
-        "revertFailed": "Falha ao reverter o pagamento.",
-        "billPaused": "Esta conta está em pausa. Retome-a primeiro para reverter este pagamento."
+        "revertFailed": "Falha ao reverter o pagamento."
     },
     "MarkPaidDialog": {
         "title": "Marcar como pago",
@@ -726,26 +722,12 @@
         "sending": "A enviar…",
         "failed": "Não foi possível enviar o e-mail."
     },
-    "PauseConfirmDialog": {
-        "title": "Pausar conta?",
-        "description": "Esta conta deixará de gerar novos pagamentos e lembretes, e os próximos pagamentos por pagar desaparecem de Pagamentos. O histórico pago fica guardado. Pode retomá-la a qualquer momento. A pausa serve para um intervalo; para terminar uma conta de vez, defina o mês do último pagamento ao editá-la.",
-        "cancel": "Cancelar",
-        "pause": "Pausar conta",
-        "pausing": "A pausar…"
-    },
     "ActivateConfirmDialog": {
         "title": "Gerar pagamentos?",
         "description": "Os pagamentos são criados agora, a partir do mês de início, e os seguintes aparecem automaticamente. O mês de início de uma conta mensal já não poderá ser alterado.",
         "cancel": "Cancelar",
         "confirm": "Gerar pagamentos",
         "activating": "A gerar…"
-    },
-    "ResumeConfirmDialog": {
-        "title": "Retomar conta?",
-        "description": "Esta conta volta à lista e os próximos pagamentos reaparecem. Os meses que passaram enquanto estava em pausa ficam vazios. Um último mês de pagamento já passado é limpo.",
-        "cancel": "Cancelar",
-        "resume": "Retomar conta",
-        "resuming": "A retomar…"
     },
     "Help": {
         "button": "Ajuda",
@@ -781,7 +763,7 @@
                 "q": "O que significa «Rascunho» numa conta?",
                 "s1": "Uma conta nova começa como <b>{draft}</b>. Ainda não tem pagamentos, por isso pode verificá-la e alterá-la à vontade.",
                 "s2": "Carregue em <b>{generatePayments}</b> e confirme. Os pagamentos são criados a partir do mês inicial e os novos aparecem sozinhos. Depois, o mês inicial de uma conta mensal já não pode ser alterado.",
-                "s3": "Uma conta em que nada foi pago (um rascunho, ou uma em pausa sem pagamento efetuado) pode ser removida com <b>{delete}</b>."
+                "s3": "Uma conta sem nada pago pode ser removida com <b>{delete}</b>."
             },
             "repeat": {
                 "q": "A fatura não é mensal. E agora?",
@@ -793,17 +775,12 @@
                 "s1": "Abra <b>{bills}</b> e toque em <b>{edit}</b> ao lado da fatura.",
                 "s2": "Alterar o que for preciso e guardar."
             },
-            "pause": {
-                "q": "Como se coloca uma fatura em pausa?",
-                "s1": "Abra <b>{bills}</b>.",
-                "s2": "Toque em <b>{pause}</b> ao lado da fatura e confirme.",
-                "s3": "Não chegam novos pagamentos nem lembretes. O que já foi pago fica no histórico. A pausa serve para um intervalo; para terminar uma conta de vez, abra <b>{edit}</b> e defina o mês do último pagamento.",
-                "s4": "Nada foi pago? Então ao lado da conta aparece <b>{delete}</b>. Uma conta com um pagamento efetuado só pode ser pausada."
-            },
-            "resume": {
-                "q": "Como se retoma uma fatura em pausa?",
-                "s1": "Abra <b>{bills}</b> e toque em <b>{showPaused}</b>.",
-                "s2": "Toque em <b>{resume}</b> ao lado da fatura. Os novos pagamentos voltam a começar."
+            "stopBill": {
+                "q": "Como se termina ou se pausa uma conta?",
+                "s1": "Abra <b>{bills}</b> e toque em <b>{edit}</b> junto à conta.",
+                "s2": "Defina o mês do último pagamento. Depois não chegam pagamentos nem lembretes, e o que já foi pago fica no histórico. Uma conta terminada sai da lista; <b>{showEnded}</b> volta a mostrá-la.",
+                "s3": "Só uma pausa? Defina também o mês em que os pagamentos voltam. Os meses pelo meio ficam vazios.",
+                "s4": "Nada foi pago? Então aparece <b>{delete}</b> junto à conta."
             },
             "dashboard": {
                 "q": "O que mostra a página inicial?",
@@ -842,13 +819,12 @@
             "revert": {
                 "q": "Uma fatura foi marcada como paga por engano",
                 "s1": "Abra <b>{payments}</b> e encontre a fatura.",
-                "s2": "Toque em <b>{revert}</b>. A fatura volta a não paga.",
-                "s3": "Conta em pausa? Retome-a primeiro (veja como se retoma uma conta em pausa)."
+                "s2": "Toque em <b>{revert}</b>. A fatura volta a não paga."
             },
             "deletePayment": {
                 "q": "Como se retira um só pagamento?",
                 "s1": "Toque em <b>{deletePayment}</b> ao lado dele e confirme.",
-                "s2": "Os pagamentos seguintes dessa fatura ficam. Para parar uma fatura de vez, defina o mês do último pagamento em <b>{edit}</b>; para um intervalo, ponha-a em pausa."
+                "s2": "Os pagamentos seguintes dessa fatura ficam. Para parar uma fatura, defina o mês do último pagamento em <b>{edit}</b>."
             },
             "export": {
                 "q": "Como se descarregam os pagamentos (Excel ou PDF)?",

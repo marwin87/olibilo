@@ -40,14 +40,12 @@ class PaymentStatus(StrEnum):
 class BillStatus(StrEnum):
     draft = "draft"  # no payments until activated; can be deleted
     active = "active"
-    paused = "paused"  # nothing new is generated; its unpaid payments are hidden
 
 
 class Hidden(StrEnum):
     """Why a payment is not shown. A visible payment has `hidden = None`."""
 
     user = "user"  # the user deleted it (kept as a tombstone so it is not regenerated)
-    paused = "paused"  # its bill was paused; Resume brings it back
 
 
 class BillTemplate(Base):
@@ -80,6 +78,8 @@ class BillTemplate(Base):
     start_period: Mapped[str | None] = mapped_column(String(7))
     # Last period (YYYY-MM, inclusive) to generate instances for; NULL = open-ended.
     end_period: Mapped[str | None] = mapped_column(String(7))
+    # First period (YYYY-MM) generated again after an end_period break; NULL = no return.
+    resume_period: Mapped[str | None] = mapped_column(String(7))
     # New bills are drafts: no payments exist until the user activates them.
     status: Mapped[BillStatus] = mapped_column(
         String(10), nullable=False, default=BillStatus.draft
@@ -103,11 +103,9 @@ class BillTemplate(Base):
 
     @property
     def can_delete(self) -> bool:
-        """Only a bill with no paid history can go: a draft, or a paused bill whose
-        payments are all unpaid (nothing real to lose). Anything else stays paused."""
-        return self.status == BillStatus.draft or (
-            self.status == BillStatus.paused and not self.has_paid_history
-        )
+        """Only a bill with no paid history can go: a draft, or a bill whose payments
+        are all unpaid (nothing real to lose). Anything else keeps its history."""
+        return self.status == BillStatus.draft or not self.has_paid_history
 
     @property
     def days(self) -> list[int | None]:
@@ -169,8 +167,7 @@ class PaymentInstance(Base):
     # the template's amount. Never touches the template or other periods.
     amount_override: Mapped[Decimal | None] = mapped_column(Numeric(12, 2))
     notes: Mapped[str | None] = mapped_column(Text)
-    # NULL = visible. One column, so "deleted by the user" and "hidden by pausing the
-    # bill" can never be set together: Resume restores only the second kind.
+    # NULL = visible; `user` = deleted by the user (a tombstone, so it is not regenerated).
     hidden: Mapped[Hidden | None] = mapped_column(String(10))
     reminder_sent_upcoming: Mapped[bool] = mapped_column(
         Boolean, nullable=False, default=False, server_default="false"

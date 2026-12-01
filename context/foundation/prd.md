@@ -102,9 +102,9 @@ household finance manager does not need to check the dashboard proactively.
 - FR-004: User can edit an existing bill template. Priority: must-have
   > Socratic: No counter-argument — template values (amount, due day) change over time.
 
-- FR-005: User can pause a bill template (hidden from active view; existing payment
-  history preserved). Priority: must-have
-  > Socratic: Pause (stored as `status = paused`) preferred over hard delete — prevents accidental financial history
+- FR-005: User can stop a bill template with a last payment month, optionally with a return
+  month for a break (existing payment history preserved). Priority: must-have
+  > Socratic: Ending (`end_period`, optional `resume_period`) preferred over hard delete — prevents accidental financial history
   > loss. Archived templates' instances remain accessible via export.
 
 ### Payment Instances
@@ -128,7 +128,7 @@ household finance manager does not need to check the dashboard proactively.
 - FR-009: System auto-creates the next-period payment instance when the current one is
   marked as paid; auto-creation stops after the template's last payment month.
   Priority: must-have
-  > Socratic: Pause flag at template level allows stopping recurrence without deleting the
+  > Socratic: End/return months at template level allow stopping recurrence without deleting the
   > template or losing its payment history.
 
 - FR-021: User can delete a payment instance with a confirmation dialog. Deletion is
@@ -225,7 +225,7 @@ household finance manager does not need to check the dashboard proactively.
 - FR-028: User can delete their account with all data (cascade).
 - FR-029: Payments view: calendar of due days, multi-select status/category filters,
   payment date and note on Mark as Paid, confirmation before reverting.
-- FR-030: Paused bill templates are listed with the active ones ("Show paused") and can be resumed.
+- FR-030: Ended or paused bill templates stay in the list, marked Ended/Paused, and payments return from the resume month.
 - FR-031: Settings page (tabs: profile, preferences, notifications, categories, backup/restore).
 - FR-032: Demo mode: pre-seeded demo account/image (`demo/`), all notifications (email, Telegram, browser) disabled.
 - FR-033: New accounts start with every notification (email, Telegram, browser, monthly

@@ -33,6 +33,8 @@ def is_last_instance(template: BillTemplate, period: str) -> bool:
     """True if no further instance follows `period` because end_period cuts the schedule."""
     if not template.end_period or template.frequency == BillFrequency.one_off:
         return False
+    if template.resume_period:
+        return False  # the schedule picks up again after the break
     if period > template.end_period:
         return False  # a paid leftover past the end is not the final instalment
     return (
@@ -91,7 +93,12 @@ def _bill_active_in_period(template: BillTemplate, period: str) -> bool:
 
     if months_diff < 0:
         return False
-    if template.end_period and period > template.end_period:
+    # end_period..resume_period is a break: nothing is generated inside it.
+    if (
+        template.end_period
+        and period > template.end_period
+        and not (template.resume_period and period >= template.resume_period)
+    ):
         return False
 
     if template.frequency == BillFrequency.one_off:
@@ -174,8 +181,8 @@ def generate_next_instance(
         return None
 
     next_period = _next_period(paid_period, template.frequency, template.interval)
-    if template.end_period and next_period > template.end_period:
-        return None
+    if template.end_period and not _bill_active_in_period(template, next_period):
+        return None  # past the end, or inside the break
 
     # idempotent: only the days that have no row yet get created
     have = _existing_slots(db, template.id, [next_period]).get(next_period, set())

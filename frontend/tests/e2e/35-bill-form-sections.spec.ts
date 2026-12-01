@@ -30,12 +30,12 @@ test('sections are named and ordered: what you pay, when, extras', async ({ page
   expect(days!.y).toBeLessThan(extras!.y);
 });
 
-test('end month and notes live in a collapsed Extras block', async ({ page }) => {
+test('end month sits in the schedule; notes live in a collapsed Extras block', async ({ page }) => {
   await openNewBill(page);
-  await expect(page.getByLabel('Notes')).toBeHidden();
-  await page.getByText('End date and notes', { exact: true }).click();
-  await expect(page.getByLabel('Notes')).toBeVisible();
   await expect(page.getByLabel('Last payment month (optional)')).toBeVisible();
+  await expect(page.getByLabel('Notes')).toBeHidden();
+  await page.locator('summary', { hasText: 'Notes' }).click();
+  await expect(page.getByLabel('Notes')).toBeVisible();
 });
 
 test('summary follows the form and lists the next payments', async ({ page }) => {

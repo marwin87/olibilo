@@ -120,17 +120,13 @@
         "collapseAll": "Contraer todo",
         "expandAll": "Expandir todo",
         "emptyHelp": "Una factura es todo lo que pagas: cada mes, cada año o una sola vez. Añádela una vez y aparecerá en «Por pagar».",
-        "billPaused": "«{name}» en pausa",
-        "billResumed": "«{name}» reanudada",
         "billActivated": "«{name}» activado: pagos generados",
         "activateError": "No se pudieron generar los pagos.",
-        "showPaused": "Mostrar en pausa",
-        "paused": "En pausa",
-        "resumeError": "No se pudo reanudar la factura.",
-        "hidePaused": "Ocultar en pausa",
-        "allPaused": "Todas las facturas están en pausa",
-        "allPausedHelp": "Las facturas en pausa no generan pagos ni recordatorios. Muéstralas para reanudar una o añade una factura nueva.",
-        "billDeleted": "«{name}» eliminado"
+        "billDeleted": "«{name}» eliminado",
+        "showEnded": "Mostrar terminadas",
+        "hideEnded": "Ocultar terminadas",
+        "allEnded": "Todas las facturas han terminado",
+        "allEndedHelp": "Las facturas terminadas no crean pagos ni recordatorios y su historial queda en Pagos. Muéstralas o añade una factura nueva."
     },
     "BillTemplateForm": {
         "sectionWhat": "¿Qué pagas?",
@@ -139,7 +135,7 @@
         "sectionWhenHint": "Con qué frecuencia y en qué días",
         "sectionExtras": "Extras",
         "sectionExtrasHint": "Nada de esto es obligatorio",
-        "moreOptions": "Fecha de fin y notas",
+        "moreOptions": "Notas",
         "summaryTitle": "Resumen",
         "summaryNoName": "Nueva factura",
         "summaryDays": "día {days}",
@@ -175,8 +171,10 @@
         "notesLabel": "Notas",
         "notesPlaceholder": "Notas opcionales",
         "endPeriodLabel": "Último mes de pago (opcional)",
-        "endPeriodHint": "¿Termina para siempre? Fija el último mes de pago. ¿Solo una pausa? Pausa la factura desde la lista.",
+        "endPeriodHint": "¿Termina para siempre? Fija el último mes de pago. ¿Una pausa? Elige también el mes en que vuelven los pagos.",
         "endPeriodAdjusted": "El ciclo omite ese mes: el último pago será en {month}.",
+        "resumePeriodLabel": "Los pagos vuelven en (opcional)",
+        "resumePeriodHint": "Déjalo vacío si la factura termina del todo. Los meses intermedios quedan vacíos.",
         "cancel": "Cancelar",
         "save": "Guardar",
         "saving": "Guardando…",
@@ -184,16 +182,15 @@
     },
     "BillTemplateRow": {
         "draft": "Borrador",
+        "paused": "En pausa",
+        "ended": "Terminada",
         "generatePayments": "Generar pagos",
         "dueOn": "Vence el",
         "lastPayment": "Último pago: {month}",
+        "resumes": "Se reanuda: {month}",
         "close": "Cerrar",
         "edit": "Editar",
-        "pause": "Pausar",
-        "resume": "Reanudar",
-        "delete": "Eliminar",
-        "deleteHint": "No se pagó nada, por eso se puede eliminar.",
-        "keepHint": "No se puede eliminar: al menos un pago ya está pagado."
+        "delete": "Eliminar"
     },
     "RestoreDeletedDialog": {
         "title": "¿Restaurar pagos eliminados?",
@@ -299,8 +296,7 @@
         "cancel": "Cancelar",
         "confirm": "Revertir pago",
         "reverting": "Revirtiendo…",
-        "revertFailed": "No se pudo revertir el pago.",
-        "billPaused": "Esta factura está en pausa. Reanúdala primero para revertir este pago."
+        "revertFailed": "No se pudo revertir el pago."
     },
     "MarkPaidDialog": {
         "title": "Marcar como pagado",
@@ -726,26 +722,12 @@
         "sending": "Enviando…",
         "failed": "No se pudo enviar el correo."
     },
-    "PauseConfirmDialog": {
-        "title": "¿Pausar factura?",
-        "description": "Esta factura dejará de generar nuevos pagos y recordatorios, y sus próximos pagos sin pagar desaparecerán de Pagos. El historial pagado se conserva. Se puede reanudar en cualquier momento. Pausar es para un descanso; para terminar una factura del todo, fija su último mes de pago al editarla.",
-        "cancel": "Cancelar",
-        "pause": "Pausar factura",
-        "pausing": "Pausando…"
-    },
     "ActivateConfirmDialog": {
         "title": "¿Generar pagos?",
         "description": "Los pagos se crean ahora, desde el mes de inicio, y los siguientes aparecen solos. El mes de inicio de una factura mensual ya no se podrá cambiar.",
         "cancel": "Cancelar",
         "confirm": "Generar pagos",
         "activating": "Generando…"
-    },
-    "ResumeConfirmDialog": {
-        "title": "¿Reanudar factura?",
-        "description": "Esta factura vuelve a la lista y sus próximos pagos reaparecen. Los meses que pasaron mientras estaba en pausa quedan vacíos. Un último mes de pago que ya pasó se borra.",
-        "cancel": "Cancelar",
-        "resume": "Reanudar factura",
-        "resuming": "Reanudando…"
     },
     "Help": {
         "button": "Ayuda",
@@ -781,7 +763,7 @@
                 "q": "¿Qué significa «Borrador» en una factura?",
                 "s1": "Una factura nueva empieza como <b>{draft}</b>. Aún no tiene pagos, así que se puede revisar y cambiar con calma.",
                 "s2": "Pulsa <b>{generatePayments}</b> y confirma. Los pagos se crean desde el mes de inicio y los nuevos aparecen solos. Después, el mes de inicio de una factura mensual ya no se puede cambiar.",
-                "s3": "Una factura en la que no se pagó nada (un borrador, o una en pausa sin ningún pago realizado) se puede quitar con <b>{delete}</b>."
+                "s3": "Una factura sin nada pagado se puede quitar con <b>{delete}</b>."
             },
             "repeat": {
                 "q": "La factura no es mensual. ¿Qué hacer?",
@@ -793,17 +775,12 @@
                 "s1": "Abre <b>{bills}</b> y pulsa <b>{edit}</b> junto a la factura.",
                 "s2": "Cambiar lo necesario y guardar."
             },
-            "pause": {
-                "q": "¿Cómo se pausa una factura?",
-                "s1": "Abre <b>{bills}</b>.",
-                "s2": "Pulsa <b>{pause}</b> junto a la factura y confirma.",
-                "s3": "No llegarán nuevos pagos ni recordatorios. Lo que ya se pagó sigue en el historial. Pausar es para un descanso; para terminar una factura del todo, abre <b>{edit}</b> y fija el último mes de pago.",
-                "s4": "¿No se pagó nada? Entonces junto a la factura aparece <b>{delete}</b>. Una factura con un pago ya pagado solo se puede pausar."
-            },
-            "resume": {
-                "q": "¿Cómo se recupera una factura pausada?",
-                "s1": "Abre <b>{bills}</b> y pulsa <b>{showPaused}</b>.",
-                "s2": "Pulsa <b>{resume}</b> junto a la factura. Los pagos nuevos vuelven a empezar."
+            "stopBill": {
+                "q": "¿Cómo se termina o se pausa una factura?",
+                "s1": "Abre <b>{bills}</b> y pulsa <b>{edit}</b> junto a la factura.",
+                "s2": "Fija el último mes de pago. Después no llegarán pagos ni recordatorios, y lo ya pagado sigue en el historial. Una factura terminada se oculta de la lista; <b>{showEnded}</b> la vuelve a mostrar.",
+                "s3": "¿Solo una pausa? Fija también el mes en que vuelven los pagos. Los meses intermedios quedan vacíos.",
+                "s4": "¿No se ha pagado nada? Entonces junto a la factura aparece <b>{delete}</b>."
             },
             "dashboard": {
                 "q": "¿Qué muestra la página de inicio?",
@@ -842,13 +819,12 @@
             "revert": {
                 "q": "Una factura se marcó como pagada por error",
                 "s1": "Abre <b>{payments}</b> y busca la factura.",
-                "s2": "Pulsa <b>{revert}</b>. La factura vuelve a estar sin pagar.",
-                "s3": "¿Factura en pausa? Reanúdala primero (mira cómo se recupera una factura en pausa)."
+                "s2": "Pulsa <b>{revert}</b>. La factura vuelve a estar sin pagar."
             },
             "deletePayment": {
                 "q": "¿Cómo se quita un solo pago?",
                 "s1": "Pulsa <b>{deletePayment}</b> junto a él y confirma.",
-                "s2": "Los siguientes pagos de esa factura se mantienen. Para terminar una factura del todo, fija su último mes de pago en <b>{edit}</b>; para un descanso, páusala."
+                "s2": "Los siguientes pagos de esa factura se mantienen. Para detener una factura, fija su último mes de pago en <b>{edit}</b>."
             },
             "export": {
                 "q": "¿Cómo se descargan los pagos (Excel o PDF)?",

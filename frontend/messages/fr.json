@@ -120,17 +120,13 @@
         "collapseAll": "Tout réduire",
         "expandAll": "Tout développer",
         "emptyHelp": "Une facture, c’est tout paiement : chaque mois, chaque année ou une seule fois. À ajouter une fois, elle apparaît dans « À payer ».",
-        "billPaused": "« {name} » mise en pause",
-        "billResumed": "« {name} » reprise",
         "billActivated": "« {name} » activé : paiements générés",
         "activateError": "Impossible de générer les paiements.",
-        "showPaused": "Afficher en pause",
-        "paused": "En pause",
-        "resumeError": "Impossible de reprendre la facture.",
-        "hidePaused": "Masquer en pause",
-        "allPaused": "Toutes les factures sont en pause",
-        "allPausedHelp": "Les factures en pause ne génèrent ni paiements ni rappels. Affichez-les pour en reprendre une, ou ajoutez une nouvelle facture.",
-        "billDeleted": "« {name} » supprimé"
+        "billDeleted": "« {name} » supprimé",
+        "showEnded": "Afficher les terminées",
+        "hideEnded": "Masquer les terminées",
+        "allEnded": "Toutes les factures sont terminées",
+        "allEndedHelp": "Les factures terminées ne créent ni paiements ni rappels, et leur historique reste dans Paiements. Affichez-les ou ajoutez une nouvelle facture."
     },
     "BillTemplateForm": {
         "sectionWhat": "Que payez-vous ?",
@@ -139,7 +135,7 @@
         "sectionWhenHint": "À quelle fréquence et quels jours",
         "sectionExtras": "En plus",
         "sectionExtrasHint": "Rien de tout cela n’est obligatoire",
-        "moreOptions": "Date de fin et notes",
+        "moreOptions": "Notes",
         "summaryTitle": "Résumé",
         "summaryNoName": "Nouvelle facture",
         "summaryDays": "jour {days}",
@@ -175,8 +171,10 @@
         "notesLabel": "Notes",
         "notesPlaceholder": "Notes facultatives",
         "endPeriodLabel": "Dernier mois de paiement (facultatif)",
-        "endPeriodHint": "Fin définitive ? Indiquez le dernier mois de paiement. Simple pause ? Mettez plutôt la facture en pause depuis la liste.",
+        "endPeriodHint": "Fin définitive ? Indiquez le dernier mois de paiement. Une pause ? Choisissez aussi le mois de reprise des paiements.",
         "endPeriodAdjusted": "Le cycle saute ce mois – le dernier paiement aura lieu en {month}.",
+        "resumePeriodLabel": "Reprise des paiements en (facultatif)",
+        "resumePeriodHint": "Laissez vide si la facture est terminée pour de bon. Les mois entre les deux restent vides.",
         "cancel": "Annuler",
         "save": "Enregistrer",
         "saving": "Enregistrement…",
@@ -184,16 +182,15 @@
     },
     "BillTemplateRow": {
         "draft": "Brouillon",
+        "paused": "En pause",
+        "ended": "Terminée",
         "generatePayments": "Générer les paiements",
         "dueOn": "Échéance le",
         "lastPayment": "Dernier paiement : {month}",
+        "resumes": "Reprise : {month}",
         "close": "Fermer",
         "edit": "Modifier",
-        "pause": "Mettre en pause",
-        "resume": "Reprendre",
-        "delete": "Supprimer",
-        "deleteHint": "Rien n’a été payé, elle peut donc être supprimée.",
-        "keepHint": "Ne peut pas être supprimée : au moins un paiement a été payé."
+        "delete": "Supprimer"
     },
     "RestoreDeletedDialog": {
         "title": "Restaurer les paiements supprimés ?",
@@ -299,8 +296,7 @@
         "cancel": "Annuler",
         "confirm": "Annuler le paiement",
         "reverting": "Annulation…",
-        "revertFailed": "Échec de l'annulation du paiement.",
-        "billPaused": "Cette facture est en pause. Reprenez-la d’abord pour annuler ce paiement."
+        "revertFailed": "Échec de l'annulation du paiement."
     },
     "MarkPaidDialog": {
         "title": "Marquer comme payé",
@@ -726,26 +722,12 @@
         "sending": "Envoi…",
         "failed": "Impossible d'envoyer l'e-mail."
     },
-    "PauseConfirmDialog": {
-        "title": "Mettre la facture en pause ?",
-        "description": "Cette facture ne générera plus de nouveaux paiements ni de rappels, et ses prochains paiements non réglés disparaîtront de Paiements. L'historique payé est conservé. La reprise est possible à tout moment. La pause sert à une interruption ; pour terminer une facture définitivement, indiquez son dernier mois de paiement en la modifiant.",
-        "cancel": "Annuler",
-        "pause": "Mettre en pause",
-        "pausing": "Mise en pause…"
-    },
     "ActivateConfirmDialog": {
         "title": "Générer les paiements ?",
         "description": "Les paiements sont créés maintenant, à partir du mois de départ, et les suivants apparaissent automatiquement. Le mois de départ d'une facture mensuelle ne pourra plus être modifié.",
         "cancel": "Annuler",
         "confirm": "Générer les paiements",
         "activating": "Génération…"
-    },
-    "ResumeConfirmDialog": {
-        "title": "Reprendre la facture ?",
-        "description": "Cette facture revient dans la liste et ses prochains paiements réapparaissent. Les mois écoulés pendant la pause restent vides. Un dernier mois de paiement déjà passé est effacé.",
-        "cancel": "Annuler",
-        "resume": "Reprendre",
-        "resuming": "Reprise…"
     },
     "Help": {
         "button": "Aide",
@@ -781,7 +763,7 @@
                 "q": "Que signifie « Brouillon » sur une facture ?",
                 "s1": "Une nouvelle facture démarre en <b>{draft}</b>. Elle n’a pas encore de paiements, on peut donc la vérifier et la modifier librement.",
                 "s2": "Appuyez sur <b>{generatePayments}</b> et confirmez. Les paiements sont créés à partir du mois de début et les suivants apparaissent automatiquement. Ensuite, le mois de début d’une facture mensuelle ne peut plus être modifié.",
-                "s3": "Une facture dont rien n’a été payé (un brouillon, ou une facture en pause sans paiement effectué) peut être retirée avec <b>{delete}</b>."
+                "s3": "Une facture sans aucun paiement réglé peut être supprimée avec <b>{delete}</b>."
             },
             "repeat": {
                 "q": "La facture n’est pas mensuelle. Que faire ?",
@@ -793,17 +775,12 @@
                 "s1": "Ouvrez <b>{bills}</b> et appuyez sur <b>{edit}</b> à côté de la facture.",
                 "s2": "Changez ce qu’il faut et enregistrez."
             },
-            "pause": {
-                "q": "Comment mettre une facture en pause ?",
-                "s1": "Ouvrez <b>{bills}</b>.",
-                "s2": "Appuyez sur <b>{pause}</b> à côté de la facture et confirmez.",
-                "s3": "Plus de nouveaux paiements ni de rappels. Ce qui est déjà payé reste dans l’historique. La pause sert à une interruption ; pour terminer une facture définitivement, ouvrez <b>{edit}</b> et indiquez le dernier mois de paiement.",
-                "s4": "Rien n’a été payé ? Alors <b>{delete}</b> apparaît à côté de la facture. Une facture avec un paiement effectué ne peut être que mise en pause."
-            },
-            "resume": {
-                "q": "Comment reprendre une facture en pause ?",
-                "s1": "Ouvrez <b>{bills}</b> et appuyez sur <b>{showPaused}</b>.",
-                "s2": "Appuyez sur <b>{resume}</b> à côté de la facture. Les nouveaux paiements reprennent."
+            "stopBill": {
+                "q": "Comment terminer ou mettre en pause une facture ?",
+                "s1": "Ouvrez <b>{bills}</b> et appuyez sur <b>{edit}</b> à côté de la facture.",
+                "s2": "Indiquez le dernier mois de paiement. Ensuite, plus de paiements ni de rappels, et ce qui est déjà payé reste dans l’historique. Une facture terminée disparaît de la liste ; <b>{showEnded}</b> la fait réapparaître.",
+                "s3": "Simple pause ? Indiquez aussi le mois où les paiements reprennent. Les mois entre les deux restent vides.",
+                "s4": "Rien n’a été payé ? Alors <b>{delete}</b> est proposé à côté de la facture."
             },
             "dashboard": {
                 "q": "Que montre la page d’accueil ?",
@@ -842,13 +819,12 @@
             "revert": {
                 "q": "Une facture a été marquée comme payée par erreur",
                 "s1": "Ouvrez <b>{payments}</b> et trouvez la facture.",
-                "s2": "Appuyez sur <b>{revert}</b>. La facture redevient impayée.",
-                "s3": "Facture en pause ? Reprenez-la d’abord (voir comment reprendre une facture en pause)."
+                "s2": "Appuyez sur <b>{revert}</b>. La facture redevient impayée."
             },
             "deletePayment": {
                 "q": "Comment supprimer un seul paiement ?",
                 "s1": "Appuyez sur <b>{deletePayment}</b> à côté et confirmez.",
-                "s2": "Les paiements suivants de cette facture restent. Pour terminer une facture définitivement, indiquez son dernier mois de paiement dans <b>{edit}</b> ; pour une pause, mettez-la en pause."
+                "s2": "Les paiements suivants de cette facture restent. Pour arrêter une facture, indiquez son dernier mois de paiement dans <b>{edit}</b>."
             },
             "export": {
                 "q": "Comment télécharger les paiements (Excel ou PDF) ?",

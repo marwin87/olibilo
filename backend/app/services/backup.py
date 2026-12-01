@@ -203,6 +203,7 @@ def _build_backup_arrays(
                 "status": t.status,
                 "start_period": t.start_period,
                 "end_period": t.end_period,
+                "resume_period": t.resume_period,
                 "draft_dates": t.draft_dates,
                 "created_at": t.created_at.isoformat(),
             }
@@ -303,8 +304,20 @@ def _apply_backup(db: Session, user_id: int, backup: BackupPayload) -> tuple[int
 
         fallback_category_id = _fallback_category_id(db, user_id)
 
+        # Pre-v1.7 backups have paused bills: they become active bills that end at their
+        # last paid month (or at their start when nothing was paid).
+        last_paid: dict[int, str] = {}
+        for bi in backup.payment_instances or []:
+            if bi.status == PaymentStatus.paid:
+                last_paid[bi.bill_id] = max(bi.period, last_paid.get(bi.bill_id, ""))
+
         id_map: dict[int, int] = {}
         for bt in templates_in:
+            legacy_paused = bt.status == "paused"
+            end_period = bt.end_period
+            if legacy_paused:
+                stop = last_paid.get(bt.id) or bt.start_period
+                end_period = min(filter(None, [end_period, stop]), default=None)
             if backup.categories:
                 category_id = (
                     category_id_map.get(bt.category_id, fallback_category_id)
@@ -325,9 +338,10 @@ def _apply_backup(db: Session, user_id: int, backup: BackupPayload) -> tuple[int
                 due_day=bt.due_day,
                 due_days=bt.due_days,
                 notes=bt.notes,
-                status=BillStatus(bt.status),
+                status=BillStatus.active if legacy_paused else BillStatus(bt.status),
                 start_period=bt.start_period,
-                end_period=bt.end_period,
+                end_period=end_period,
+                resume_period=None if legacy_paused else bt.resume_period,
                 draft_dates=bt.draft_dates,
                 user_id=user_id,
             )

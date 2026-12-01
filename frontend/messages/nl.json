@@ -120,17 +120,13 @@
         "collapseAll": "Alles inklappen",
         "expandAll": "Alles uitklappen",
         "emptyHelp": "Een rekening is elke betaling: elke maand, elk jaar of eenmalig. Eén keer toevoegen en hij verschijnt bij “Te betalen”.",
-        "billPaused": "“{name}” gepauzeerd",
-        "billResumed": "“{name}” hervat",
         "billActivated": "“{name}” is actief — betalingen aangemaakt",
         "activateError": "Betalingen genereren is mislukt.",
-        "showPaused": "Toon gepauzeerd",
-        "paused": "Gepauzeerd",
-        "resumeError": "Rekening hervatten mislukt.",
-        "hidePaused": "Verberg gepauzeerd",
-        "allPaused": "Alle rekeningen zijn gepauzeerd",
-        "allPausedHelp": "Gepauzeerde rekeningen maken geen betalingen of herinneringen aan. Toon ze om er een te hervatten, of voeg een nieuwe rekening toe.",
-        "billDeleted": "“{name}” verwijderd"
+        "billDeleted": "“{name}” verwijderd",
+        "showEnded": "Beëindigde tonen",
+        "hideEnded": "Beëindigde verbergen",
+        "allEnded": "Alle rekeningen zijn beëindigd",
+        "allEndedHelp": "Beëindigde rekeningen maken geen betalingen of herinneringen aan en hun geschiedenis blijft in Betalingen. Toon ze of voeg een nieuwe rekening toe."
     },
     "BillTemplateForm": {
         "sectionWhat": "Wat betaal je?",
@@ -139,7 +135,7 @@
         "sectionWhenHint": "Hoe vaak en op welke dagen",
         "sectionExtras": "Extra",
         "sectionExtrasHint": "Niets hiervan is verplicht",
-        "moreOptions": "Einddatum en notities",
+        "moreOptions": "Notities",
         "summaryTitle": "Samenvatting",
         "summaryNoName": "Nieuwe rekening",
         "summaryDays": "dag {days}",
@@ -175,8 +171,10 @@
         "notesLabel": "Notities",
         "notesPlaceholder": "Optionele notities",
         "endPeriodLabel": "Maand van de laatste betaling (optioneel)",
-        "endPeriodHint": "Definitief stoppen? Stel de maand van de laatste betaling in. Alleen een pauze? Pauzeer de rekening dan in de lijst.",
+        "endPeriodHint": "Definitief stoppen? Stel de maand van de laatste betaling in. Een pauze? Kies dan ook de maand waarin de betalingen terugkomen.",
         "endPeriodAdjusted": "De cyclus slaat die maand over — de laatste betaling is in {month}.",
+        "resumePeriodLabel": "Betalingen komen terug in (optioneel)",
+        "resumePeriodHint": "Laat leeg als de rekening definitief voorbij is. De maanden ertussen blijven leeg.",
         "cancel": "Annuleren",
         "save": "Opslaan",
         "saving": "Bezig met opslaan…",
@@ -184,16 +182,15 @@
     },
     "BillTemplateRow": {
         "draft": "Concept",
+        "paused": "Gepauzeerd",
+        "ended": "Beëindigd",
         "generatePayments": "Betalingen genereren",
         "dueOn": "Vervalt op",
         "lastPayment": "Laatste betaling: {month}",
+        "resumes": "Hervat: {month}",
         "close": "Sluiten",
         "edit": "Bewerken",
-        "pause": "Pauzeren",
-        "resume": "Hervatten",
-        "delete": "Verwijderen",
-        "deleteHint": "Er is niets betaald, dus ze kan worden verwijderd.",
-        "keepHint": "Kan niet worden verwijderd: minstens één betaling is betaald."
+        "delete": "Verwijderen"
     },
     "RestoreDeletedDialog": {
         "title": "Verwijderde betalingen herstellen?",
@@ -299,8 +296,7 @@
         "cancel": "Annuleren",
         "confirm": "Betaling terugdraaien",
         "reverting": "Bezig met terugdraaien…",
-        "revertFailed": "Betaling terugdraaien mislukt.",
-        "billPaused": "Deze rekening is gepauzeerd. Hervat haar eerst om deze betaling terug te zetten."
+        "revertFailed": "Betaling terugdraaien mislukt."
     },
     "MarkPaidDialog": {
         "title": "Markeer als betaald",
@@ -726,26 +722,12 @@
         "sending": "Bezig met versturen…",
         "failed": "De e-mail kon niet worden verzonden."
     },
-    "PauseConfirmDialog": {
-        "title": "Rekening pauzeren?",
-        "description": "Voor deze rekening komen er geen nieuwe betalingen en herinneringen meer en de openstaande komende betalingen verdwijnen uit Betalingen. Betaalde geschiedenis blijft behouden. Hervatten kan op elk moment. Pauzeren is voor een onderbreking; om een rekening definitief te beëindigen, stel je bij het bewerken de maand van de laatste betaling in.",
-        "cancel": "Annuleren",
-        "pause": "Rekening pauzeren",
-        "pausing": "Bezig met pauzeren…"
-    },
     "ActivateConfirmDialog": {
         "title": "Betalingen genereren?",
         "description": "De betalingen worden nu aangemaakt vanaf de startmaand, en nieuwe verschijnen automatisch. De startmaand van een maandelijkse rekening kan daarna niet meer worden gewijzigd.",
         "cancel": "Annuleren",
         "confirm": "Betalingen genereren",
         "activating": "Genereren…"
-    },
-    "ResumeConfirmDialog": {
-        "title": "Rekening hervatten?",
-        "description": "Deze rekening komt terug in de lijst en de komende betalingen verschijnen weer. Maanden die voorbijgingen tijdens de pauze blijven leeg. Een laatste betaalmaand die al voorbij is, wordt gewist.",
-        "cancel": "Annuleren",
-        "resume": "Rekening hervatten",
-        "resuming": "Bezig met hervatten…"
     },
     "Help": {
         "button": "Help",
@@ -781,7 +763,7 @@
                 "q": "Wat betekent “Concept” bij een rekening?",
                 "s1": "Een nieuwe rekening start als <b>{draft}</b>. Ze heeft nog geen betalingen, dus je kunt haar rustig controleren en aanpassen.",
                 "s2": "Druk op <b>{generatePayments}</b> en bevestig. De betalingen worden vanaf de startmaand aangemaakt en nieuwe verschijnen vanzelf. Daarna kan de startmaand van een maandelijkse rekening niet meer worden gewijzigd.",
-                "s3": "Een rekening waarvan niets is betaald (een concept, of een gepauzeerde zonder betaalde betaling) kan met <b>{delete}</b> worden verwijderd."
+                "s3": "Een rekening waarop niets is betaald, kun je verwijderen met <b>{delete}</b>."
             },
             "repeat": {
                 "q": "De rekening is niet maandelijks. Wat nu?",
@@ -793,17 +775,12 @@
                 "s1": "Open <b>{bills}</b> en tik naast de rekening op <b>{edit}</b>.",
                 "s2": "Wijzig wat nodig is en sla op."
             },
-            "pause": {
-                "q": "Hoe wordt een rekening gepauzeerd?",
-                "s1": "Open <b>{bills}</b>.",
-                "s2": "Tik naast de rekening op <b>{pause}</b> en bevestig.",
-                "s3": "Er komen geen nieuwe betalingen of herinneringen. Wat al betaald is, blijft in de geschiedenis. Pauzeren is voor een onderbreking; om een rekening definitief te beëindigen, open je <b>{edit}</b> en stel je de maand van de laatste betaling in.",
-                "s4": "Is er niets betaald? Dan staat naast de rekening <b>{delete}</b>. Een rekening met een betaalde betaling kan alleen worden gepauzeerd."
-            },
-            "resume": {
-                "q": "Hoe wordt een gepauzeerde rekening teruggehaald?",
-                "s1": "Open <b>{bills}</b> en tik op <b>{showPaused}</b>.",
-                "s2": "Tik naast de rekening op <b>{resume}</b>. Nieuwe betalingen starten weer."
+            "stopBill": {
+                "q": "Hoe stop of pauzeer je een rekening?",
+                "s1": "Open <b>{bills}</b> en druk bij de rekening op <b>{edit}</b>.",
+                "s2": "Stel de maand van de laatste betaling in. Daarna komen er geen betalingen of herinneringen meer en wat al betaald is, blijft in de geschiedenis. Een beëindigde rekening verdwijnt uit de lijst; met <b>{showEnded}</b> zie je haar weer.",
+                "s3": "Alleen een pauze? Stel ook de maand in waarin de betalingen terugkomen. De maanden ertussen blijven leeg.",
+                "s4": "Niets betaald? Dan staat naast de rekening <b>{delete}</b>."
             },
             "dashboard": {
                 "q": "Wat toont de startpagina?",
@@ -842,13 +819,12 @@
             "revert": {
                 "q": "Een rekening is per ongeluk als betaald gemarkeerd",
                 "s1": "Open <b>{payments}</b> en zoek de rekening.",
-                "s2": "Tik op <b>{revert}</b>. De rekening staat weer als onbetaald.",
-                "s3": "Rekening gepauzeerd? Hervat haar eerst (zie hoe een gepauzeerde rekening terugkomt)."
+                "s2": "Tik op <b>{revert}</b>. De rekening staat weer als onbetaald."
             },
             "deletePayment": {
                 "q": "Hoe wordt één betaling verwijderd?",
                 "s1": "Tik ernaast op <b>{deletePayment}</b> en bevestig.",
-                "s2": "De volgende betalingen van deze rekening blijven. Om een rekening definitief te stoppen, stel je bij <b>{edit}</b> de maand van de laatste betaling in; voor een pauze pauzeer je hem."
+                "s2": "De volgende betalingen van deze rekening blijven. Om een rekening te stoppen, stel je bij <b>{edit}</b> de maand van de laatste betaling in."
             },
             "export": {
                 "q": "Hoe worden betalingen gedownload (Excel of PDF)?",

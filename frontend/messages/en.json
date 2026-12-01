@@ -120,17 +120,13 @@
         "collapseAll": "Collapse all",
         "expandAll": "Expand all",
         "emptyHelp": "A bill is any payment: every month, every year or just once. Add it once and it appears in “To pay”.",
-        "billPaused": "“{name}” paused",
-        "billResumed": "“{name}” resumed",
         "billActivated": "“{name}” is live — payments generated",
         "activateError": "Failed to generate payments.",
-        "showPaused": "Show paused",
-        "paused": "Paused",
-        "resumeError": "Failed to resume bill.",
-        "hidePaused": "Hide paused",
-        "allPaused": "All bills are paused",
-        "allPausedHelp": "Paused bills create no payments or reminders. Show them to resume one, or add a new bill.",
-        "billDeleted": "“{name}” deleted"
+        "billDeleted": "“{name}” deleted",
+        "showEnded": "Show ended",
+        "hideEnded": "Hide ended",
+        "allEnded": "All bills have ended",
+        "allEndedHelp": "Ended bills create no payments or reminders, and their history stays in Payments. Show them, or add a new bill."
     },
     "BillTemplateForm": {
         "sectionWhat": "What do you pay?",
@@ -139,7 +135,7 @@
         "sectionWhenHint": "How often and on which days",
         "sectionExtras": "Extras",
         "sectionExtrasHint": "None of this is required",
-        "moreOptions": "End date and notes",
+        "moreOptions": "Notes",
         "summaryTitle": "Summary",
         "summaryNoName": "New bill",
         "summaryDays": "day {days}",
@@ -175,8 +171,10 @@
         "notesLabel": "Notes",
         "notesPlaceholder": "Optional notes",
         "endPeriodLabel": "Last payment month (optional)",
-        "endPeriodHint": "Ending for good? Set the last payment month. Just a break? Pause the bill from the list instead.",
+        "endPeriodHint": "Ending for good? Set the last payment month. Taking a break? Then also pick the month payments return.",
         "endPeriodAdjusted": "The cycle skips that month — the last payment will be in {month}.",
+        "resumePeriodLabel": "Payments return in (optional)",
+        "resumePeriodHint": "Leave empty if the bill is over for good. The months in between stay empty.",
         "cancel": "Cancel",
         "save": "Save",
         "saving": "Saving…",
@@ -184,16 +182,15 @@
     },
     "BillTemplateRow": {
         "draft": "Draft",
+        "paused": "Paused",
+        "ended": "Ended",
         "generatePayments": "Generate payments",
         "dueOn": "Due on",
         "lastPayment": "Last payment: {month}",
+        "resumes": "Resumes: {month}",
         "close": "Close",
         "edit": "Edit",
-        "pause": "Pause",
-        "resume": "Resume",
-        "delete": "Delete",
-        "deleteHint": "Nothing was paid, so it can be deleted.",
-        "keepHint": "Can’t be deleted: at least one payment was paid."
+        "delete": "Delete"
     },
     "RestoreDeletedDialog": {
         "title": "Restore deleted payments?",
@@ -299,8 +296,7 @@
         "cancel": "Cancel",
         "confirm": "Revert payment",
         "reverting": "Reverting…",
-        "revertFailed": "Failed to revert payment.",
-        "billPaused": "This bill is paused. Resume it first to revert this payment."
+        "revertFailed": "Failed to revert payment."
     },
     "MarkPaidDialog": {
         "title": "Mark as Paid",
@@ -726,26 +722,12 @@
         "sending": "Sending…",
         "failed": "Could not send the email."
     },
-    "PauseConfirmDialog": {
-        "title": "Pause bill?",
-        "description": "No new payments or reminders will be created for this bill, and its unpaid upcoming payments disappear from Payments. Paid history stays. Resuming is possible at any time. Pause is for a break; to end a bill for good, set its last payment month in the bill's edit form.",
-        "cancel": "Cancel",
-        "pause": "Pause bill",
-        "pausing": "Pausing…"
-    },
     "ActivateConfirmDialog": {
         "title": "Generate payments?",
         "description": "Its payments are created now, from the starting month on, and new ones appear automatically. A monthly bill's starting month can no longer be changed.",
         "cancel": "Cancel",
         "confirm": "Generate payments",
         "activating": "Generating…"
-    },
-    "ResumeConfirmDialog": {
-        "title": "Resume bill?",
-        "description": "This bill returns to the list and its upcoming payments come back. Months that passed while paused stay empty. A last payment month that has already passed is cleared.",
-        "cancel": "Cancel",
-        "resume": "Resume bill",
-        "resuming": "Resuming…"
     },
     "Help": {
         "button": "Help",
@@ -781,7 +763,7 @@
                 "q": "What does “Draft” on a bill mean?",
                 "s1": "A new bill starts as a <b>{draft}</b>. It has no payments yet, so it can be checked and changed freely.",
                 "s2": "Press <b>{generatePayments}</b> and confirm. Payments are created from the starting month on and new ones appear automatically. After that, a monthly bill’s starting month can no longer be changed.",
-                "s3": "A bill with nothing paid (a draft, or a paused one with no paid payment) can be removed with <b>{delete}</b>."
+                "s3": "A bill with nothing paid can be removed with <b>{delete}</b>."
             },
             "repeat": {
                 "q": "The bill is not monthly. What now?",
@@ -793,17 +775,12 @@
                 "s1": "Open <b>{bills}</b> and press <b>{edit}</b> next to the bill.",
                 "s2": "Change what is needed and save."
             },
-            "pause": {
-                "q": "How is a bill paused?",
-                "s1": "Open <b>{bills}</b>.",
-                "s2": "Press <b>{pause}</b> next to the bill and confirm.",
-                "s3": "No new payments or reminders will come. What is already paid stays in the history. Pause is for a break; to end a bill for good, open <b>{edit}</b> and set the last payment month.",
-                "s4": "Nothing was paid on it? Then <b>{delete}</b> is offered next to the bill. A bill with a paid payment can only be paused."
-            },
-            "resume": {
-                "q": "How is a paused bill brought back?",
-                "s1": "Open <b>{bills}</b> and press <b>{showPaused}</b>.",
-                "s2": "Press <b>{resume}</b> next to the bill. New payments start again."
+            "stopBill": {
+                "q": "How is a bill stopped or paused?",
+                "s1": "Open <b>{bills}</b> and press <b>{edit}</b> next to the bill.",
+                "s2": "Set the last payment month. No payments or reminders come after it, and what is already paid stays in the history. An ended bill is hidden from the list; <b>{showEnded}</b> brings it back into view.",
+                "s3": "Just a break? Also set the month payments return. The months in between stay empty.",
+                "s4": "Nothing was paid on it? Then <b>{delete}</b> is offered next to the bill."
             },
             "dashboard": {
                 "q": "What does the start page show?",
@@ -842,13 +819,12 @@
             "revert": {
                 "q": "A bill was marked as paid by mistake",
                 "s1": "Open <b>{payments}</b> and find the bill.",
-                "s2": "Press <b>{revert}</b>. The bill goes back to unpaid.",
-                "s3": "Bill paused? Resume it first (see how a paused bill is brought back)."
+                "s2": "Press <b>{revert}</b>. The bill goes back to unpaid."
             },
             "deletePayment": {
                 "q": "How is one payment removed?",
                 "s1": "Press <b>{deletePayment}</b> next to it and confirm.",
-                "s2": "The next payments of this bill stay. To stop a bill for good, set its last payment month in <b>{edit}</b>; for a break, pause it."
+                "s2": "The next payments of this bill stay. To stop a bill, set its last payment month in <b>{edit}</b>."
             },
             "export": {
                 "q": "How are payments downloaded (Excel or PDF)?",

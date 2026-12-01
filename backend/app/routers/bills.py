@@ -157,6 +157,16 @@ def _paid_at_datetime(day: date, user: User) -> datetime:
     return datetime.combine(day, time(12), tzinfo=user_tz(user))
 
 
+def _check_break(bill: BillTemplate) -> None:
+    """A return month only makes sense after an end; dropping the end drops it too."""
+    if not bill.end_period:
+        bill.resume_period = None
+    elif bill.resume_period and bill.resume_period <= bill.end_period:
+        raise HTTPException(
+            status_code=422, detail="resume_period must come after end_period"
+        )
+
+
 def _to_out(inst: PaymentInstance, today: date) -> PaymentInstanceOut:
     # Relative to the caller's today; reported in every response without writing to the DB.
     status = inst.status_on(today)
@@ -183,7 +193,6 @@ def _to_out(inst: PaymentInstance, today: date) -> PaymentInstanceOut:
             "category": CategoryOut.model_validate(inst.template.category),
             "email_sent_at": inst.email_sent_at,
             "is_last": is_last_instance(inst.template, inst.period),
-            "bill_status": inst.template.status,
         }
     )
 
@@ -207,13 +216,10 @@ def _has_paid_history(db: Session, bill_ids: list[int]) -> set[int]:
 
 @router.get("", response_model=list[BillTemplateOut])
 def list_bills(
-    include_archived: bool = False,
     db: Session = Depends(get_db),
     me: User = Depends(current_user),
 ):
     q = db.query(BillTemplate).filter(BillTemplate.user_id == me.id)
-    if not include_archived:
-        q = q.filter(BillTemplate.status != BillStatus.paused)
     bills = q.order_by(BillTemplate.name).all()
     with_history = _has_paid_history(db, [b.id for b in bills])
     for b in bills:
@@ -277,8 +283,6 @@ def activate_bill(
     bill = db.get(BillTemplate, bill_id)
     if not bill or bill.user_id != me.id:
         raise HTTPException(status_code=404, detail="Bill not found")
-    if bill.status == BillStatus.paused:
-        raise HTTPException(status_code=409, detail="Resume the bill first")
 
     current_period = now_for(me).strftime("%Y-%m")
     start_period = bill.start_period or current_period  # drafts always have one
@@ -455,10 +459,6 @@ def revert_payment(
         raise HTTPException(status_code=400, detail="Payment is not marked as paid")
 
     today = today_for(me)
-    # A paused bill keeps its paid history as it is: reverting would put an unpaid
-    # payment back on a bill that is not supposed to have any.
-    if instance.template.status == BillStatus.paused:
-        raise HTTPException(status_code=409, detail="Resume the bill first")
     instance.status = (
         PaymentStatus.overdue if instance.due_date < today else PaymentStatus.upcoming
     )
@@ -526,7 +526,6 @@ def has_deleted_future(
         db.query(PaymentInstance)
         .filter(
             PaymentInstance.bill_id == bill_id,
-            # Only the user's own deletions; ones hidden by pausing come back with Resume.
             PaymentInstance.hidden == Hidden.user,
             PaymentInstance.period >= current_period,
         )
@@ -592,6 +591,7 @@ def update_bill(
             and bill.end_period < bill.start_period
         ):
             raise HTTPException(status_code=422, detail="end_period is before start")
+        _check_break(bill)
         try:
             check_interval(bill.frequency, bill.interval)
         except ValueError as e:
@@ -615,6 +615,7 @@ def update_bill(
 
     if bill.end_period and bill.start_period and bill.end_period < bill.start_period:
         raise HTTPException(status_code=422, detail="end_period is before start")
+    _check_break(bill)
 
     try:
         check_interval(bill.frequency, bill.interval)
@@ -622,13 +623,17 @@ def update_bill(
         raise HTTPException(status_code=422, detail=str(e)) from e
 
     if bill.end_period:
-        # Unpaid instances seeded past the new end are system-made: hard delete, so they
-        # are not mistaken for user deletions (tombstones) and regenerate if the end moves.
-        db.query(PaymentInstance).filter(
+        # Unpaid instances inside the break (past the end, before any return) are
+        # system-made: hard delete, so they are not mistaken for user deletions
+        # (tombstones) and regenerate if the end moves.
+        cut = db.query(PaymentInstance).filter(
             PaymentInstance.bill_id == bill.id,
             PaymentInstance.period > bill.end_period,
             PaymentInstance.status != PaymentStatus.paid,
-        ).delete(synchronize_session=False)
+        )
+        if bill.resume_period:
+            cut = cut.filter(PaymentInstance.period < bill.resume_period)
+        cut.delete(synchronize_session=False)
 
     if (bill.frequency, bill.interval, bill.start_period) != schedule_before:
         # The cycle changed (e.g. every month → every 3 months): unpaid payments from now on
@@ -699,59 +704,7 @@ def delete_bill(
     bill.has_paid_history = bool(_has_paid_history(db, [bill.id]))
     if not bill.can_delete:
         raise HTTPException(
-            status_code=409, detail="Only a draft or a paused bill with nothing paid"
+            status_code=409, detail="Only a draft or a bill with nothing paid"
         )
     db.delete(bill)
-    db.commit()
-
-
-@router.post("/{bill_id}/archive", status_code=status.HTTP_204_NO_CONTENT)
-def archive_bill(
-    bill_id: int,
-    db: Session = Depends(get_db),
-    me: User = Depends(current_user),
-):
-    bill = db.get(BillTemplate, bill_id)
-    if not bill:
-        raise HTTPException(status_code=404, detail="Bill not found")
-    if bill.user_id != me.id:
-        raise HTTPException(status_code=404, detail="Bill not found")
-    if bill.status == BillStatus.draft:
-        raise HTTPException(status_code=409, detail="A draft has nothing to pause")
-    bill.status = BillStatus.paused
-    # Hide what is still unpaid from this month on; paid and past payments stay as history.
-    current_period = today_for(me).strftime("%Y-%m")
-    db.query(PaymentInstance).filter(
-        PaymentInstance.bill_id == bill.id,
-        PaymentInstance.period >= current_period,
-        PaymentInstance.status != PaymentStatus.paid,
-        PaymentInstance.hidden.is_(None),
-    ).update({"hidden": Hidden.paused}, synchronize_session=False)
-    db.commit()
-
-
-@router.post("/{bill_id}/unarchive", status_code=status.HTTP_204_NO_CONTENT)
-def unarchive_bill(
-    bill_id: int,
-    db: Session = Depends(get_db),
-    me: User = Depends(current_user),
-):
-    bill = db.get(BillTemplate, bill_id)
-    if not bill:
-        raise HTTPException(status_code=404, detail="Bill not found")
-    if bill.user_id != me.id:
-        raise HTTPException(status_code=404, detail="Bill not found")
-    if bill.status != BillStatus.paused:
-        return
-    bill.status = BillStatus.active
-    current_period = today_for(me).strftime("%Y-%m")
-    # A last-payment month already in the past would leave the restored bill idle.
-    if bill.end_period and bill.end_period < current_period:
-        bill.end_period = None
-    # Bring back only what pausing hid; payments the user deleted by hand stay deleted.
-    db.query(PaymentInstance).filter(
-        PaymentInstance.bill_id == bill.id,
-        PaymentInstance.hidden == Hidden.paused,
-        PaymentInstance.period >= current_period,
-    ).update({"hidden": None}, synchronize_session=False)
     db.commit()

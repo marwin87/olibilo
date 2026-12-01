@@ -120,17 +120,13 @@
         "collapseAll": "全部折叠",
         "expandAll": "全部展开",
         "emptyHelp": "账单就是需要支付的一切：每月、每年或仅一次。添加一次，它就会出现在“待付款”中。",
-        "billPaused": "已暂停“{name}”",
-        "billResumed": "已恢复“{name}”",
         "billActivated": "“{name}”已启用——付款已生成",
         "activateError": "生成付款失败。",
-        "showPaused": "显示已暂停",
-        "paused": "已暂停",
-        "resumeError": "恢复账单失败。",
-        "hidePaused": "隐藏已暂停",
-        "allPaused": "所有账单都已暂停",
-        "allPausedHelp": "已暂停的账单不会生成付款或提醒。显示它们即可恢复，或添加新账单。",
-        "billDeleted": "已删除“{name}”"
+        "billDeleted": "已删除“{name}”",
+        "showEnded": "显示已结束",
+        "hideEnded": "隐藏已结束",
+        "allEnded": "所有账单都已结束",
+        "allEndedHelp": "已结束的账单不会再生成付款或提醒，其历史仍保留在“付款”中。可以显示它们，或添加新账单。"
     },
     "BillTemplateForm": {
         "sectionWhat": "付什么？",
@@ -139,7 +135,7 @@
         "sectionWhenHint": "频率和付款日",
         "sectionExtras": "其他",
         "sectionExtrasHint": "以下均为选填",
-        "moreOptions": "结束日期和备注",
+        "moreOptions": "备注",
         "summaryTitle": "摘要",
         "summaryNoName": "新账单",
         "summaryDays": "{days} 日",
@@ -175,8 +171,10 @@
         "notesLabel": "备注",
         "notesPlaceholder": "可选备注",
         "endPeriodLabel": "最后付款月份（可选）",
-        "endPeriodHint": "要彻底结束？请设置最后付款月份。只是暂时停一下？请改为在列表中暂停该账单。",
+        "endPeriodHint": "要彻底结束？请设置最后付款月份。只是暂停？再选择付款恢复的月份。",
         "endPeriodAdjusted": "周期会跳过该月份——最后一次付款在 {month}。",
+        "resumePeriodLabel": "付款恢复月份（可选）",
+        "resumePeriodHint": "如果账单彻底结束，请留空。中间的月份保持空白。",
         "cancel": "取消",
         "save": "保存",
         "saving": "正在保存…",
@@ -184,16 +182,15 @@
     },
     "BillTemplateRow": {
         "draft": "草稿",
+        "paused": "已暂停",
+        "ended": "已结束",
         "generatePayments": "生成付款",
         "dueOn": "到期日：",
         "lastPayment": "最后一次付款：{month}",
+        "resumes": "恢复：{month}",
         "close": "关闭",
         "edit": "编辑",
-        "pause": "暂停",
-        "resume": "恢复",
-        "delete": "删除",
-        "deleteHint": "没有任何已付款项，因此可以删除。",
-        "keepHint": "无法删除：至少有一笔付款已支付。"
+        "delete": "删除"
     },
     "RestoreDeletedDialog": {
         "title": "恢复已删除的付款记录？",
@@ -299,8 +296,7 @@
         "cancel": "取消",
         "confirm": "撤销付款",
         "reverting": "正在撤销…",
-        "revertFailed": "撤销付款失败。",
-        "billPaused": "此账单已暂停。请先恢复，才能撤销这笔付款。"
+        "revertFailed": "撤销付款失败。"
     },
     "MarkPaidDialog": {
         "title": "标记为已付款",
@@ -726,26 +722,12 @@
         "sending": "发送中…",
         "failed": "无法发送邮件。"
     },
-    "PauseConfirmDialog": {
-        "title": "暂停账单？",
-        "description": "此账单将不再生成新的付款和提醒，其未付的即将到期付款会从“付款”中消失。已付历史会保留。可以随时恢复。暂停适用于短暂中断；若要彻底结束账单，请在编辑时设置最后付款月份。",
-        "cancel": "取消",
-        "pause": "暂停账单",
-        "pausing": "正在暂停…"
-    },
     "ActivateConfirmDialog": {
         "title": "生成付款？",
         "description": "将从起始月份起立即创建付款，之后的付款会自动出现。每月账单的起始月份之后将无法更改。",
         "cancel": "取消",
         "confirm": "生成付款",
         "activating": "正在生成…"
-    },
-    "ResumeConfirmDialog": {
-        "title": "恢复账单？",
-        "description": "此账单将回到列表，其即将到期的付款会重新出现。暂停期间已过去的月份保持为空。已过去的最后付款月份将被清除。",
-        "cancel": "取消",
-        "resume": "恢复账单",
-        "resuming": "正在恢复…"
     },
     "Help": {
         "button": "帮助",
@@ -781,7 +763,7 @@
                 "q": "账单上的“草稿”是什么意思？",
                 "s1": "新账单先是<b>{draft}</b>，还没有付款记录，可以放心检查和修改。",
                 "s2": "点击<b>{generatePayments}</b>并确认。付款会从起始月份开始生成，之后的会自动出现。此后，月度账单的起始月份不能再修改。",
-                "s3": "没有任何已付款项的账单（草稿，或没有已付款项的已暂停账单）可以用<b>{delete}</b>删除。"
+                "s3": "没有任何已付款项的账单可以用<b>{delete}</b>删除。"
             },
             "repeat": {
                 "q": "账单不是每月的，怎么办？",
@@ -793,17 +775,12 @@
                 "s1": "打开<b>{bills}</b>，点账单旁边的<b>{edit}</b>。",
                 "s2": "改好后保存。"
             },
-            "pause": {
-                "q": "怎么暂停账单？",
-                "s1": "打开<b>{bills}</b>。",
-                "s2": "点账单旁边的<b>{pause}</b>并确认。",
-                "s3": "之后不会再有新的付款和提醒。已付的记录会保留在历史里。暂停适用于短暂中断；若要彻底结束账单，请打开<b>{edit}</b>并设置最后付款月份。",
-                "s4": "没有任何已付款项？那么账单旁会出现<b>{delete}</b>。有已付款项的账单只能暂停。"
-            },
-            "resume": {
-                "q": "怎么恢复已暂停的账单？",
-                "s1": "打开<b>{bills}</b>，点<b>{showPaused}</b>。",
-                "s2": "点账单旁边的<b>{resume}</b>。新的付款会重新开始生成。"
+            "stopBill": {
+                "q": "如何结束或暂停一个账单？",
+                "s1": "打开<b>{bills}</b>，点击账单旁的<b>{edit}</b>。",
+                "s2": "设置最后付款月份。之后不会再有付款和提醒，已付的记录会保留在历史里。已结束的账单会从列表中隐藏；点击<b>{showEnded}</b>可重新显示。",
+                "s3": "只是暂停一下？再设置付款恢复的月份。中间的月份保持空白。",
+                "s4": "还没付过款？那么账单旁会出现<b>{delete}</b>。"
             },
             "dashboard": {
                 "q": "首页显示什么？",
@@ -842,13 +819,12 @@
             "revert": {
                 "q": "不小心把账单标成了已付款",
                 "s1": "打开<b>{payments}</b>，找到这笔账单。",
-                "s2": "点<b>{revert}</b>，账单会变回未付款。",
-                "s3": "账单已暂停？请先恢复（参见如何恢复已暂停的账单）。"
+                "s2": "点<b>{revert}</b>，账单会变回未付款。"
             },
             "deletePayment": {
                 "q": "怎么删除某一笔付款？",
                 "s1": "点它旁边的<b>{deletePayment}</b>并确认。",
-                "s2": "这个账单之后的付款会保留。想彻底结束这个账单，请在<b>{edit}</b>里设置最后付款月份；只是暂停一下，请暂停它。"
+                "s2": "这个账单之后的付款会保留。想停止这个账单，请在<b>{edit}</b>里设置最后付款月份。"
             },
             "export": {
                 "q": "怎么下载付款记录（Excel 或 PDF）？",

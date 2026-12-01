@@ -2,6 +2,13 @@
 
 Notable changes, release by release.
 
+## v1.7.0 — not released yet
+
+### Features
+
+- Pause a bill for a few months by setting its last payment month and the month payments return, in one form
+- Ended bills are hidden from the list, with a "Show ended" button to see them
+
 ## v1.6.0 — 17-11-2026
 
 ### Features

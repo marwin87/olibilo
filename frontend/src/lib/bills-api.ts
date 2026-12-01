@@ -20,12 +20,24 @@ export interface BillTemplateOut {
   paid_dates: string[];
   start_period: string | null;
   end_period: string | null;
+  /** First month payments return after an end_period break; null = no return. */
+  resume_period: string | null;
   notes: string | null;
-  /** draft: no payments exist until activateBill. paused: nothing new, unpaid ones hidden. */
-  status: "draft" | "active" | "paused";
-  /** Draft, or paused with nothing paid: the only bills deleteBill accepts. */
+  /** draft: no payments exist until activateBill. */
+  status: "draft" | "active";
+  /** Draft, or nothing paid: the only bills deleteBill accepts. */
   can_delete: boolean;
   created_at: string;
+}
+
+/** Between end_period and resume_period nothing is generated: "paused" if payments return, else "ended". */
+export function billBreak(
+  t: Pick<BillTemplateOut, "status" | "end_period" | "resume_period">,
+  thisMonth = new Date().toISOString().slice(0, 7),
+): "ended" | "paused" | null {
+  if (t.status !== "active" || !t.end_period || thisMonth <= t.end_period) return null;
+  if (!t.resume_period) return "ended";
+  return thisMonth < t.resume_period ? "paused" : null;
 }
 
 export interface BillTemplateCreate {
@@ -43,6 +55,7 @@ export interface BillTemplateCreate {
   /** Recurring only: first month (YYYY-MM); wins over due_month. */
   start_period?: string | null;
   end_period?: string | null;
+  resume_period?: string | null;
   notes?: string | null;
 }
 
@@ -50,9 +63,8 @@ export type BillTemplateUpdate = Partial<BillTemplateCreate> & {
   recreate_deleted_future?: boolean;
 };
 
-export function fetchBills(includeArchived = false): Promise<BillTemplateOut[]> {
-  const qs = includeArchived ? "?include_archived=true" : "";
-  return apiFetch<BillTemplateOut[]>(`/bills${qs}`);
+export function fetchBills(): Promise<BillTemplateOut[]> {
+  return apiFetch<BillTemplateOut[]>("/bills");
 }
 
 export function createBill(data: BillTemplateCreate): Promise<BillTemplateOut> {
@@ -74,14 +86,6 @@ export function updateBill(
 
 export function activateBill(id: number): Promise<BillTemplateOut> {
   return apiFetch<BillTemplateOut>(`/bills/${id}/activate`, { method: "POST" });
-}
-
-export function archiveBill(id: number): Promise<void> {
-  return apiFetch<void>(`/bills/${id}/archive`, { method: "POST" });
-}
-
-export function unarchiveBill(id: number): Promise<void> {
-  return apiFetch<void>(`/bills/${id}/unarchive`, { method: "POST" });
 }
 
 export function deleteBill(id: number): Promise<void> {

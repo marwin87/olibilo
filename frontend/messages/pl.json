@@ -120,17 +120,13 @@
         "collapseAll": "Zwiń wszystko",
         "expandAll": "Rozwiń wszystko",
         "emptyHelp": "Rachunek to każda opłata: powtarzająca się co miesiąc, co rok albo jednorazowa. Dodaj go raz, a pojawi się w zakładce „Do zapłaty”.",
-        "billPaused": "Wstrzymano „{name}”",
-        "billResumed": "Wznowiono „{name}”",
         "billActivated": "„{name}” uruchomiony — płatności wygenerowane",
         "activateError": "Nie udało się wygenerować płatności.",
-        "showPaused": "Pokaż wstrzymane",
-        "paused": "Wstrzymany",
-        "resumeError": "Nie udało się wznowić rachunku.",
-        "hidePaused": "Ukryj wstrzymane",
-        "allPaused": "Wszystkie rachunki są wstrzymane",
-        "allPausedHelp": "Wstrzymane rachunki nie tworzą płatności ani przypomnień. Pokaż je, żeby wznowić któryś, albo dodaj nowy rachunek.",
-        "billDeleted": "Usunięto „{name}”"
+        "billDeleted": "Usunięto „{name}”",
+        "showEnded": "Pokaż zakończone",
+        "hideEnded": "Ukryj zakończone",
+        "allEnded": "Wszystkie rachunki są zakończone",
+        "allEndedHelp": "Zakończone rachunki nie tworzą płatności ani przypomnień, a ich historia zostaje w Płatnościach. Pokaż je albo dodaj nowy rachunek."
     },
     "BillTemplateForm": {
         "sectionWhat": "Co płacisz?",
@@ -139,7 +135,7 @@
         "sectionWhenHint": "Jak często i w które dni",
         "sectionExtras": "Dodatkowo",
         "sectionExtrasHint": "Nic z tego nie jest wymagane",
-        "moreOptions": "Koniec płatności i notatki",
+        "moreOptions": "Notatki",
         "summaryTitle": "Podsumowanie",
         "summaryNoName": "Nowy rachunek",
         "summaryDays": "dzień {days}",
@@ -175,8 +171,10 @@
         "notesLabel": "Notatki",
         "notesPlaceholder": "Opcjonalne notatki",
         "endPeriodLabel": "Ostatni miesiąc płatności (opcjonalnie)",
-        "endPeriodHint": "Kończysz na stałe? Ustaw ostatni miesiąc płatności. Tylko przerwa? Wstrzymaj rachunek na liście.",
+        "endPeriodHint": "Kończysz na stałe? Ustaw ostatni miesiąc płatności. Przerwa? Wybierz też miesiąc powrotu płatności.",
         "endPeriodAdjusted": "Cykl pomija ten miesiąc — ostatnia płatność będzie w {month}.",
+        "resumePeriodLabel": "Płatności wracają od (opcjonalnie)",
+        "resumePeriodHint": "Zostaw puste, jeśli rachunek kończy się na stałe. Miesiące pomiędzy zostają puste.",
         "cancel": "Anuluj",
         "save": "Zapisz",
         "saving": "Zapisywanie…",
@@ -184,16 +182,15 @@
     },
     "BillTemplateRow": {
         "draft": "Szkic",
+        "paused": "Wstrzymany",
+        "ended": "Zakończony",
         "generatePayments": "Generuj płatności",
         "dueOn": "Płatne",
         "lastPayment": "Ostatnia płatność: {month}",
+        "resumes": "Wznowienie: {month}",
         "close": "Zamknij",
         "edit": "Edytuj",
-        "pause": "Wstrzymaj",
-        "resume": "Wznów",
-        "delete": "Usuń",
-        "deleteHint": "Nic nie zapłacono, więc można go usunąć.",
-        "keepHint": "Nie można usunąć: zapłacono co najmniej jedną płatność."
+        "delete": "Usuń"
     },
     "RestoreDeletedDialog": {
         "title": "Przywrócić usunięte płatności?",
@@ -299,8 +296,7 @@
         "cancel": "Anuluj",
         "confirm": "Cofnij płatność",
         "reverting": "Cofanie…",
-        "revertFailed": "Nie udało się cofnąć płatności.",
-        "billPaused": "Ten rachunek jest wstrzymany. Najpierw go wznów, żeby cofnąć tę płatność."
+        "revertFailed": "Nie udało się cofnąć płatności."
     },
     "MarkPaidDialog": {
         "title": "Oznacz jako opłacone",
@@ -726,26 +722,12 @@
         "sending": "Wysyłanie…",
         "failed": "Nie udało się wysłać e-maila."
     },
-    "PauseConfirmDialog": {
-        "title": "Wstrzymać rachunek?",
-        "description": "Rachunek przestanie generować nowe płatności i przypomnienia, a jego nieopłacone nadchodzące płatności znikną z listy Płatności. Opłacona historia zostaje. Wznowienie jest możliwe w każdej chwili. Wstrzymanie służy do przerwy; żeby zakończyć rachunek na stałe, ustaw ostatni miesiąc płatności w jego edycji.",
-        "cancel": "Anuluj",
-        "pause": "Wstrzymaj rachunek",
-        "pausing": "Wstrzymywanie…"
-    },
     "ActivateConfirmDialog": {
         "title": "Wygenerować płatności?",
         "description": "Płatności zostaną utworzone teraz, od miesiąca startu, a kolejne będą pojawiać się automatycznie. Miesiąca startu rachunku miesięcznego nie będzie już można zmienić.",
         "cancel": "Anuluj",
         "confirm": "Generuj płatności",
         "activating": "Generowanie…"
-    },
-    "ResumeConfirmDialog": {
-        "title": "Wznowić rachunek?",
-        "description": "Rachunek wróci na listę, a jego nadchodzące płatności się pojawią. Miesiące, które minęły w czasie wstrzymania, zostają puste. Ostatnia płatność, która już minęła, zostanie wyczyszczona.",
-        "cancel": "Anuluj",
-        "resume": "Wznów rachunek",
-        "resuming": "Wznawianie…"
     },
     "Help": {
         "button": "Pomoc",
@@ -781,7 +763,7 @@
                 "q": "Co oznacza „Szkic” przy rachunku?",
                 "s1": "Nowy rachunek zaczyna jako <b>{draft}</b>. Nie ma jeszcze płatności, więc można go spokojnie sprawdzić i zmienić.",
                 "s2": "Naciśnij <b>{generatePayments}</b> i potwierdź. Płatności powstaną od miesiąca startowego, a kolejne pojawią się automatycznie. Potem miesiąca startowego rachunku miesięcznego nie da się już zmienić.",
-                "s3": "Rachunek, w którym nic nie zapłacono (szkic lub wstrzymany bez zapłaconej płatności), można usunąć przyciskiem <b>{delete}</b>."
+                "s3": "Rachunek, w którym nic nie zapłacono, można usunąć przyciskiem <b>{delete}</b>."
             },
             "repeat": {
                 "q": "Rachunek nie powtarza się co miesiąc. Co robić?",
@@ -793,17 +775,12 @@
                 "s1": "Wejdź w <b>{bills}</b> i naciśnij <b>{edit}</b> przy rachunku.",
                 "s2": "Zmień, co trzeba, i zapisz."
             },
-            "pause": {
-                "q": "Jak wstrzymać rachunek?",
-                "s1": "Wejdź w <b>{bills}</b>.",
-                "s2": "Naciśnij <b>{pause}</b> przy rachunku i potwierdź.",
-                "s3": "Nie pojawią się nowe płatności ani przypomnienia. To, co już zapłacone, zostaje w historii. Wstrzymanie służy do przerwy; żeby zakończyć rachunek na stałe, kliknij <b>{edit}</b> i ustaw ostatni miesiąc płatności.",
-                "s4": "Nic nie zapłacono? Wtedy obok rachunku jest przycisk <b>{delete}</b>. Rachunek z zapłaconą płatnością można tylko wstrzymać."
-            },
-            "resume": {
-                "q": "Jak przywrócić wstrzymany rachunek?",
-                "s1": "Wejdź w <b>{bills}</b> i naciśnij <b>{showPaused}</b>.",
-                "s2": "Naciśnij <b>{resume}</b> przy rachunku. Nowe płatności znów będą się pojawiać."
+            "stopBill": {
+                "q": "Jak zakończyć albo wstrzymać rachunek?",
+                "s1": "Wejdź w <b>{bills}</b> i naciśnij <b>{edit}</b> przy rachunku.",
+                "s2": "Ustaw ostatni miesiąc płatności. Po nim nie pojawią się płatności ani przypomnienia, a to, co już zapłacone, zostaje w historii. Zakończony rachunek znika z listy; przycisk <b>{showEnded}</b> go przywraca.",
+                "s3": "To tylko przerwa? Ustaw też miesiąc, w którym płatności wracają. Miesiące pomiędzy zostają puste.",
+                "s4": "Nic nie zapłacono? Wtedy obok rachunku jest przycisk <b>{delete}</b>."
             },
             "dashboard": {
                 "q": "Co pokazuje strona startowa?",
@@ -842,13 +819,12 @@
             "revert": {
                 "q": "Rachunek został oznaczony jako opłacony przez pomyłkę",
                 "s1": "Wejdź w <b>{payments}</b> i znajdź rachunek.",
-                "s2": "Naciśnij <b>{revert}</b>. Rachunek wróci do nieopłaconych.",
-                "s3": "Rachunek wstrzymany? Najpierw go wznów (zobacz, jak wrócić do wstrzymanego rachunku)."
+                "s2": "Naciśnij <b>{revert}</b>. Rachunek wróci do nieopłaconych."
             },
             "deletePayment": {
                 "q": "Jak usunąć jedną płatność?",
                 "s1": "Naciśnij <b>{deletePayment}</b> przy niej i potwierdź.",
-                "s2": "Kolejne płatności tego rachunku zostają. Żeby zakończyć rachunek na stałe, ustaw w <b>{edit}</b> ostatni miesiąc płatności; na przerwę wstrzymaj go."
+                "s2": "Kolejne płatności tego rachunku zostają. Żeby zatrzymać rachunek, ustaw w <b>{edit}</b> ostatni miesiąc płatności."
             },
             "export": {
                 "q": "Jak pobrać płatności (Excel lub PDF)?",

@@ -2,10 +2,7 @@
 
 import {
   Pencil,
-  Pause,
   Trash2,
-  Play,
-  Info,
   Rocket,
   ChevronUp,
   NotebookPen,
@@ -13,7 +10,7 @@ import {
 import { useLocale, useTranslations } from "next-intl";
 import { useLocale as useAppLocale } from "@/context/locale-context";
 import BillTemplateForm from "./BillTemplateForm";
-import type { BillTemplateOut, BillTemplateUpdate } from "@/lib/bills-api";
+import { billBreak, type BillTemplateOut, type BillTemplateUpdate } from "@/lib/bills-api";
 import { categoryBorderClass } from "@/lib/categories";
 import { useFrequencyLabel } from "@/lib/frequency";
 import { formatAmount } from "@/lib/summary";
@@ -24,8 +21,6 @@ interface Props {
   highlighted?: boolean;
   onEditToggle: () => void;
   onSave: (data: BillTemplateUpdate) => Promise<void>;
-  onPause: () => void;
-  onResume: () => void;
   onActivate: () => void;
   onDelete: () => void;
 }
@@ -78,29 +73,29 @@ export default function BillTemplateRow({
   highlighted = false,
   onEditToggle,
   onSave,
-  onPause,
-  onResume,
   onActivate,
   onDelete,
 }: Props) {
   const t = useTranslations("BillTemplateRow");
-  const tPage = useTranslations("BillsPage");
   const frequencyLabel = useFrequencyLabel();
   const locale = useLocale();
   const { decimalSeparator } = useAppLocale();
 
   const { status, can_delete: canDelete } = template;
+  const kind = billBreak(template);
+  const inBreak = kind !== null;
   const ribbon =
-    status === "paused"
-      ? { label: tPage("paused"), color: "bg-slate-500" }
-      : status === "draft"
-        ? { label: t("draft"), color: "bg-amber-500" }
+    status === "draft"
+      ? { label: t("draft"), color: "bg-amber-500" }
+      : inBreak
+        ? { label: kind === "paused" ? t("paused") : t("ended"), color: "bg-slate-500" }
         : null;
 
   const dueLabel = formatDueLabel(template, locale);
 
   const leftBorder = categoryBorderClass(template.category.color);
   const lastPaymentLabel = formatLastPaymentLabel(template.end_period, locale);
+  const resumeLabel = formatLastPaymentLabel(template.resume_period, locale);
 
   return (
     <div
@@ -110,7 +105,7 @@ export default function BillTemplateRow({
         status === "draft" ? "border-dashed border-slate-400 dark:border-slate-500" : "border-slate-200"
       } bg-white shadow-sm transition-shadow duration-500 dark:bg-slate-800 dark:border-slate-700 border-l-4 ${leftBorder} ${
         highlighted ? "bill-row-highlight ring-2 ring-green-200 dark:ring-green-800" : ""
-      } ${status === "paused" ? "opacity-70" : ""}`}
+      } ${inBreak ? "opacity-70" : ""}`}
     >
       {ribbon && (
         <div className="pointer-events-none absolute inset-0 overflow-hidden rounded-xl">
@@ -149,6 +144,11 @@ export default function BillTemplateRow({
                 {t("lastPayment", { month: lastPaymentLabel })}
               </span>
             )}
+            {resumeLabel && (
+              <span className="text-xs text-slate-400 dark:text-slate-500">
+                {t("resumes", { month: resumeLabel })}
+              </span>
+            )}
           </div>
 
           {/* Notes */}
@@ -173,25 +173,6 @@ export default function BillTemplateRow({
                 <span className="truncate">{t("generatePayments")}</span>
               </button>
             )}
-            {status === "paused" ? (
-              <button
-                onClick={onResume}
-                aria-label={t("resume")}
-                className="flex h-11 min-w-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border border-slate-200 bg-white px-2.5 sm:h-auto sm:flex-none sm:justify-start sm:rounded-lg sm:px-2.5 sm:py-1.5 text-sm font-medium text-slate-500 shadow-sm transition-all hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-400 dark:hover:border-emerald-700 dark:hover:bg-emerald-900/20 dark:hover:text-emerald-400"
-              >
-                <Play className="shrink-0 h-5 w-5 sm:h-[15px] sm:w-[15px]" />
-                <span className="truncate">{t("resume")}</span>
-              </button>
-            ) : status === "active" && (
-              <button
-                onClick={onPause}
-                aria-label={t("pause")}
-                className="flex h-11 min-w-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border border-slate-200 bg-white px-2.5 sm:h-auto sm:flex-none sm:justify-start sm:rounded-lg sm:px-2.5 sm:py-1.5 text-sm font-medium text-slate-400 shadow-sm transition-all hover:border-amber-300 hover:bg-amber-50 hover:text-amber-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-500 dark:hover:border-amber-800 dark:hover:bg-amber-900/20 dark:hover:text-amber-400"
-              >
-                <Pause className="shrink-0 h-5 w-5 sm:h-[15px] sm:w-[15px]" />
-                <span className="truncate">{t("pause")}</span>
-              </button>
-            )}
             {canDelete && (
               <button
                 onClick={onDelete}
@@ -214,14 +195,6 @@ export default function BillTemplateRow({
         </div>
       </div>
 
-      {/* Why a paused bill can or cannot be deleted: a cut-off line, then the note, right-aligned. */}
-      {status === "paused" && (
-        <p className="mx-4 flex items-start justify-end gap-1.5 border-t border-dashed border-slate-200 py-2 text-xs text-slate-400 dark:border-slate-600 dark:text-slate-500">
-          <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-          <span>{canDelete ? t("deleteHint") : t("keepHint")}</span>
-        </p>
-      )}
-
       {/* Expanded edit form */}
       {isExpanded && (
         <div className="rounded-b-xl border-t border-slate-100 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/40 p-5">
@@ -242,6 +215,7 @@ export default function BillTemplateRow({
               due_month: template.due_month,
               start_period: template.start_period,
               end_period: template.end_period,
+              resume_period: template.resume_period,
               notes: template.notes,
             }}
             onSave={onSave}

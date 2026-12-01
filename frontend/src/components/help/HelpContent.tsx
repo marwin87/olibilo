@@ -7,7 +7,7 @@ import SearchInput from "@/components/SearchInput";
 import { resetOnboarding } from "@/components/help/OnboardingChecklist";
 
 const SECTIONS = [
-  { key: "bills", items: ["addBill", "draft", "repeat", "editBill", "pause", "resume"] },
+  { key: "bills", items: ["addBill", "draft", "repeat", "editBill", "stopBill"] },
   { key: "payments", items: ["dashboard", "seePayments", "statusColors", "filters", "markPaid", "editPayment", "revert", "deletePayment", "export", "share"] },
   { key: "settings", items: ["reminders", "backup", "restore", "categories", "language", "account", "install"] },
 ] as const;
@@ -42,13 +42,11 @@ export default function HelpContent({ scroll = false, onDone }: { scroll?: boole
     payments: tLayout("payments"),
     settings: tLayout("settings"),
     newBill: tBills("newBill"),
-    showPaused: tBills("showPaused"),
+    showEnded: tBills("showEnded"),
     edit: tRow("edit"),
     draft: tRow("draft"),
     generatePayments: tRow("generatePayments"),
-    pause: tRow("pause"),
     delete: tRow("delete"),
-    resume: tRow("resume"),
     markPaid: tPay("markAsPaid"),
     revert: tPay("revert"),
     editPayment: tPay("edit"),

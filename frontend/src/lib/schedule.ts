@@ -7,6 +7,7 @@ interface ScheduleInput {
   days: number[]; // payment days of one cycle
   dates: string[]; // YYYY-MM-DD, one-off bills only
   end: string | null; // YYYY-MM of the last cycle
+  resume?: string | null; // YYYY-MM payments return after `end`; null = they do not
   today: string; // YYYY-MM-DD
   count?: number;
 }
@@ -14,7 +15,7 @@ interface ScheduleInput {
 const pad = (n: number) => String(n).padStart(2, "0");
 
 /** The next payments (YYYY-MM-DD, today included) a bill with this schedule will get. */
-export function upcomingPayments({ frequency, stepMonths, start, days, dates, end, today, count = 3 }: ScheduleInput): string[] {
+export function upcomingPayments({ frequency, stepMonths, start, days, dates, end, resume = null, today, count = 3 }: ScheduleInput): string[] {
   if (frequency === "one_off") {
     return [...dates].filter((d) => d >= today).sort().slice(0, count);
   }
@@ -25,7 +26,11 @@ export function upcomingPayments({ frequency, stepMonths, start, days, dates, en
     const total = sy * 12 + (sm - 1) + k * stepMonths;
     const year = Math.floor(total / 12);
     const month = (total % 12) + 1;
-    if (end && `${year}-${pad(month)}` > end) break;
+    const ym = `${year}-${pad(month)}`;
+    if (end && ym > end && !(resume && ym >= resume)) {
+      if (resume) continue; // inside the break
+      break;
+    }
     const lastDay = new Date(year, month, 0).getDate(); // days 29-31 fall on the month's last day
     for (const d of sorted) {
       const date = `${year}-${pad(month)}-${pad(Math.min(d, lastDay))}`;

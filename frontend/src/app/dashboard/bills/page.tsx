@@ -3,16 +3,15 @@
 import PageHeader from "@/components/PageHeader";
 import { btnPrimaryClass } from "@/components/ui/formButtonClasses";
 import { useEffect, useState } from "react";
-import { ChevronRight, ChevronsUpDown, CirclePause, Plus } from "lucide-react";
+import { Archive, ChevronRight, ChevronsUpDown, Plus } from "lucide-react";
 import { useTranslations } from "next-intl";
 import {
   fetchBills,
   createBill,
   updateBill,
-  archiveBill,
   deleteBill,
-  unarchiveBill,
   activateBill,
+  billBreak,
   hasDeletedFuture,
   type BillTemplateOut,
   type BillTemplateCreate,
@@ -29,10 +28,8 @@ import {
 } from "@/lib/categories";
 import BillTemplateForm from "@/components/bills/BillTemplateForm";
 import BillTemplateRow from "@/components/bills/BillTemplateRow";
-import PauseConfirmDialog from "@/components/bills/PauseConfirmDialog";
 import DeleteBillDialog from "@/components/bills/DeleteBillDialog";
 import ActivateConfirmDialog from "@/components/bills/ActivateConfirmDialog";
-import ResumeConfirmDialog from "@/components/bills/ResumeConfirmDialog";
 import RestoreDeletedDialog from "@/components/bills/RestoreDeletedDialog";
 import FilterSelect from "@/components/FilterSelect";
 import MultiSelectFilter from "@/components/MultiSelectFilter";
@@ -54,21 +51,16 @@ export default function BillsPage() {
   const [loadError, setLoadError] = useState<string | null>(null);
   const [refreshKey, setRefreshKey] = useState(0);
   const [expandedId, setExpandedId] = useState<number | "new" | null>(null);
-  // "Paused" in the UI == `status === "paused"` in the API.
-  const [pauseTarget, setPauseTarget] = useState<BillTemplateOut | null>(null);
-  const [pausing, setPausing] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<BillTemplateOut | null>(null);
   const [deleting, setDeleting] = useState(false);
-  const [resumeTarget, setResumeTarget] = useState<BillTemplateOut | null>(null);
-  const [resuming, setResuming] = useState(false);
   const [activateTarget, setActivateTarget] = useState<BillTemplateOut | null>(null);
   const [activating, setActivating] = useState(false);
-  const [showPaused, setShowPaused] = useSessionBoolean(VIEW_STATE_KEYS.billsShowPaused);
   const [deletedFutureMap, setDeletedFutureMap] = useState<Record<number, boolean>>({});
   const [restoreTarget, setRestoreTarget] = useState<{ id: number; name: string; data: BillTemplateUpdate } | null>(null);
   const [restoring, setRestoring] = useState(false);
   const [categoryFilter, setCategoryFilter] = useSessionSet(VIEW_STATE_KEYS.billsCategories);
   const [searchQuery, setSearchQuery] = useSessionString(VIEW_STATE_KEYS.billsSearch);
+  const [showEnded, setShowEnded] = useSessionBoolean(VIEW_STATE_KEYS.billsShowEnded);
   // undefined until the profile loads: the new-bill form reads it only on mount, so it waits for it
   const [defaultCurrency, setDefaultCurrency] = useState<string | null | undefined>(undefined);
   const showToast = useToast();
@@ -78,16 +70,17 @@ export default function BillsPage() {
     fetchMe().then((p) => setDefaultCurrency(p.default_currency)).catch(() => setDefaultCurrency(null));
   }, []);
 
-  const pausedCount = templates.filter((tmpl) => tmpl.status === "paused").length;
-  const allPaused = templates.length > 0 && pausedCount === templates.length;
-  const filteredTemplates = templates
-    .filter((tmpl) => showPaused || tmpl.status !== "paused")
+  // Ended for good (no return month): hidden by default, their history stays in Payments.
+  const endedCount = templates.filter((tmpl) => billBreak(tmpl) === "ended").length;
+  const allEnded = templates.length > 0 && endedCount === templates.length;
+  const visibleTemplates = templates.filter((tmpl) => showEnded || billBreak(tmpl) !== "ended");
+  const filteredTemplates = visibleTemplates
     .filter((tmpl) => categoryFilter.size === 0 || categoryFilter.has(String(tmpl.category.id)))
     .filter(
       (tmpl) => !searchQuery || tmpl.name.toLowerCase().includes(searchQuery.toLowerCase()),
     );
 
-  const categoryOptions = distinctCategories(templates.filter((tmpl) => showPaused || tmpl.status !== "paused"), (tmpl) => tmpl.category).map((cat) => ({
+  const categoryOptions = distinctCategories(visibleTemplates, (tmpl) => tmpl.category).map((cat) => ({
     value: String(cat.id),
     label: categoryFilterLabel(cat, tCategories),
   }));
@@ -123,7 +116,7 @@ export default function BillsPage() {
 
   useEffect(() => {
     let cancelled = false;
-    fetchBills(true)
+    fetchBills()
       .then((data) => {
         setCached("bills", data);
         if (!cancelled) {
@@ -219,19 +212,6 @@ export default function BillsPage() {
     }
   }
 
-  async function handlePauseConfirm() {
-    if (!pauseTarget || pausing) return;
-    setPausing(true);
-    try {
-      await archiveBill(pauseTarget.id);
-      showToast(t("billPaused", { name: toastName(pauseTarget.name) }));
-      setPauseTarget(null);
-      setRefreshKey((k) => k + 1);
-    } finally {
-      setPausing(false);
-    }
-  }
-
   async function handleDeleteConfirm() {
     if (!deleteTarget || deleting) return;
     setDeleting(true);
@@ -242,23 +222,6 @@ export default function BillsPage() {
       setRefreshKey((k) => k + 1);
     } finally {
       setDeleting(false);
-    }
-  }
-
-  async function handleResumeConfirm() {
-    if (!resumeTarget || resuming) return;
-    setResuming(true);
-    try {
-      await unarchiveBill(resumeTarget.id);
-      showToast(t("billResumed", { name: toastName(resumeTarget.name) }));
-      setResumeTarget(null);
-      setRefreshKey((k) => k + 1);
-    } catch (err: unknown) {
-      if (err instanceof SessionExpiredError) return;
-      setLoadError(err instanceof Error ? err.message : t("resumeError"));
-      setResumeTarget(null);
-    } finally {
-      setResuming(false);
     }
   }
 
@@ -276,15 +239,6 @@ export default function BillsPage() {
 
   return (
     <div className="mx-auto max-w-6xl px-4 md:px-8 py-8">
-      {pauseTarget && (
-        <PauseConfirmDialog
-          billName={pauseTarget.name}
-          onConfirm={handlePauseConfirm}
-          onCancel={() => setPauseTarget(null)}
-          pausing={pausing}
-        />
-      )}
-
       {deleteTarget && (
         <DeleteBillDialog
           billName={deleteTarget.name}
@@ -299,14 +253,6 @@ export default function BillsPage() {
           onConfirm={handleActivateConfirm}
           onCancel={() => setActivateTarget(null)}
           activating={activating}
-        />
-      )}
-      {resumeTarget && (
-        <ResumeConfirmDialog
-          billName={resumeTarget.name}
-          onConfirm={handleResumeConfirm}
-          onCancel={() => setResumeTarget(null)}
-          resuming={resuming}
         />
       )}
 
@@ -331,20 +277,20 @@ export default function BillsPage() {
               <Plus size={16} />
               {expandedId === "new" ? t("cancel") : t("newBill")}
             </button>
-            {pausedCount > 0 && (
+            {endedCount > 0 && (
               <button
-                onClick={() => setShowPaused(!showPaused)}
-                aria-pressed={showPaused}
+                onClick={() => setShowEnded(!showEnded)}
+                aria-pressed={showEnded}
                 className={`flex items-center gap-2 rounded-xl border px-3 py-2.5 text-sm font-medium shadow-sm transition-all sm:px-4 ${
-                  showPaused
-                    ? "border-amber-300 bg-amber-50 text-amber-700 hover:bg-amber-100 dark:border-amber-800 dark:bg-amber-900/20 dark:text-amber-400 dark:hover:bg-amber-900/30"
+                  showEnded
+                    ? "border-slate-300 bg-slate-100 text-slate-700 hover:bg-slate-200 dark:border-slate-600 dark:bg-slate-700 dark:text-slate-200 dark:hover:bg-slate-600"
                     : "border-slate-200 bg-white text-slate-500 hover:border-slate-300 hover:bg-slate-50 hover:text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-400 dark:hover:border-slate-600 dark:hover:text-slate-200"
                 }`}
               >
-                <CirclePause size={16} />
-                {showPaused ? t("hidePaused") : t("showPaused")}
+                <Archive size={16} />
+                {showEnded ? t("hideEnded") : t("showEnded")}
                 <span className="rounded-full bg-slate-100 px-1.5 text-xs font-semibold tabular-nums text-slate-500 dark:bg-slate-700 dark:text-slate-400">
-                  {pausedCount}
+                  {endedCount}
                 </span>
               </button>
             )}
@@ -432,28 +378,26 @@ export default function BillsPage() {
             <div key={i} className="h-16 rounded-xl bg-slate-200 dark:bg-slate-700 animate-pulse" />
           ))}
         </div>
-      ) : templates.every((tmpl) => tmpl.status === "paused") && !showPaused && expandedId !== "new" ? (
+      ) : (templates.length === 0 || (allEnded && !showEnded)) && expandedId !== "new" ? (
         <div className="flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-slate-200 dark:border-slate-700 px-6 py-16 text-center">
           <div
             className={`mb-3 rounded-full p-4 ${
-              allPaused
-                ? "bg-amber-100 text-amber-600 dark:bg-amber-900/30 dark:text-amber-400"
-                : "bg-green-100 text-green-700 dark:bg-green-900/30"
+              allEnded ? "bg-slate-100 text-slate-500 dark:bg-slate-700 dark:text-slate-300" : "bg-green-100 text-green-700 dark:bg-green-900/30"
             }`}
           >
-            {allPaused ? <CirclePause size={28} /> : <Plus size={28} />}
+            {allEnded ? <Archive size={28} /> : <Plus size={28} />}
           </div>
           <p className="font-medium text-slate-700 dark:text-slate-300">
-            {allPaused ? t("allPaused") : t("noBillsYet")}
+            {allEnded ? t("allEnded") : t("noBillsYet")}
           </p>
           <p className="mt-1 max-w-sm text-sm text-slate-500 dark:text-slate-400">
-            {allPaused ? t("allPausedHelp") : t("emptyHelp")}
+            {allEnded ? t("allEndedHelp") : t("emptyHelp")}
           </p>
           <button
-            onClick={() => (allPaused ? setShowPaused(true) : toggleExpand("new"))}
+            onClick={() => (allEnded ? setShowEnded(true) : toggleExpand("new"))}
             className={`mt-4 ${btnPrimaryClass}`}
           >
-            {allPaused ? t("showPaused") : t("addFirstBill")}
+            {allEnded ? t("showEnded") : t("addFirstBill")}
           </button>
         </div>
       ) : filteredTemplates.length === 0 ? (
@@ -497,9 +441,7 @@ export default function BillsPage() {
                         highlighted={highlightId === tmpl.id}
                         onEditToggle={() => toggleExpand(tmpl.id)}
                         onSave={(data) => handleUpdate(tmpl.id, data)}
-                        onPause={() => setPauseTarget(tmpl)}
                         onDelete={() => setDeleteTarget(tmpl)}
-                        onResume={() => setResumeTarget(tmpl)}
                         onActivate={() => setActivateTarget(tmpl)}
                       />
                     ))}

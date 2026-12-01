@@ -51,6 +51,7 @@ class BillTemplateCreate(BaseModel):
         None, pattern=_PERIOD_RE
     )  # monthly/annual: first month
     end_period: str | None = Field(None, pattern=_PERIOD_RE)  # last recurring month
+    resume_period: str | None = Field(None, pattern=_PERIOD_RE)  # payments return here
     notes: Notes | None = None
     due_days: DueDays | None = None  # several days per cycle; due_day mirrors the first
     dates: OneOffDates | None = None  # one-off only
@@ -64,6 +65,10 @@ class BillTemplateCreate(BaseModel):
             raise ValueError("dates are only for one_off bills")
         if self.due_days and self.frequency == BillFrequency.one_off:
             raise ValueError("due_days are not for one_off bills, use dates")
+        if self.resume_period and (
+            not self.end_period or self.resume_period <= self.end_period
+        ):
+            raise ValueError("resume_period must come after end_period")
         return self
 
 
@@ -85,6 +90,9 @@ class BillTemplateUpdate(BaseModel):
         None, pattern=_PERIOD_RE
     )  # monthly/annual: first month
     end_period: str | None = Field(None, pattern=_PERIOD_RE)  # null clears the end
+    resume_period: str | None = Field(
+        None, pattern=_PERIOD_RE
+    )  # null clears the return
     notes: Notes | None = None
     recreate_deleted_future: bool = False  # transient control flag — not persisted
     due_days: DueDays | None = None  # null clears back to the single due_day
@@ -118,10 +126,11 @@ class BillTemplateOut(BaseModel):
     paid_dates: list[date] = []  # subset of `dates` that is already paid
     notes: str | None
     status: BillStatus
-    can_delete: bool  # draft, or paused with no payment history
+    can_delete: bool  # draft, or no paid payment
     created_at: datetime
     start_period: str | None = None
     end_period: str | None = None
+    resume_period: str | None = None
 
     @computed_field  # type: ignore[prop-decorator]
     @property
@@ -151,7 +160,6 @@ class PaymentInstanceOut(BaseModel):
     category: CategoryOut
     email_sent_at: datetime | None
     is_last: bool = False  # final instalment of a fixed-term bill
-    bill_status: BillStatus  # a paused bill's paid payments cannot be reverted
 
 
 class TrendPointOut(BaseModel):
@@ -217,9 +225,12 @@ class BackupTemplate(BaseModel):
     due_day: int | None
     due_days: list[int] | None = None  # v8+: several payment days per cycle
     notes: str | None
-    status: BillStatus
+    status: (
+        str  # BillStatus value; pre-v1.7 backups may say "paused" (see backup import)
+    )
     start_period: str | None
     end_period: str | None = None
+    resume_period: str | None = None
     draft_dates: list[str] | None = None
     created_at: str
 

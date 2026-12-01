@@ -432,17 +432,20 @@ def test_ensure_survives_a_concurrent_request_seeding_the_same_period(
     assert db_session.query(PaymentInstance).filter_by(period="2026-06").count() == 1
 
 
-def test_ensure_skips_archived_template(db_session) -> None:
+def test_ensure_skips_a_period_inside_a_break(db_session) -> None:
     user = _make_user(db_session)
     _make_bill(
-        db_session, user.id, frequency=BillFrequency.monthly, status=BillStatus.paused
-    )
+        db_session,
+        user.id,
+        end_period="2026-05",
+    ).resume_period = "2026-08"
     user_id = user.id
     db_session.commit()
 
     ensure_current_period_instances(db_session, "2026-06", user_id)
-
     assert db_session.query(PaymentInstance).count() == 0
+    ensure_current_period_instances(db_session, "2026-08", user_id)
+    assert db_session.query(PaymentInstance).count() == 1
 
 
 def test_ensure_skips_one_off_template(db_session) -> None:
