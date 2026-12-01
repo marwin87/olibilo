@@ -159,7 +159,7 @@ HISTORY_MONTHLY = [
     (21, 120.0, 1, 0.0),    # Coworking, PLN
     (8, 17.99, 22, 0.0),    # Netflix, USD
     (20, 4.99, 12, 0.0),    # Old Music App, USD
-    (25, 310.0, 1, 0.0),    # Car Lease, CHF (bill archived now, was active then)
+    (25, 310.0, 1, 0.0),    # Car Lease, CHF (bill ended now, was running then)
 ]
 # One-off yearly bills: (bill_id, amount, due day, months back). Car Insurance is the GBP one.
 HISTORY_ANNUAL = [(6, 680.0, 1, 7), (7, 320.0, 1, 4)]
@@ -338,25 +338,63 @@ def inject_draft_bills(data: dict) -> dict:
     return data
 
 
+# Bills that ended for good: they stop after their last paid month (set in
+# inject_ended_bills once all history is in), so they sit behind "Show ended" and can be
+# deleted together with their paid payments.
+ENDED_BILLS = (10, 23, 24, 25, 26)  # Spotify, Yoga Studio, Cloud Storage, Car Lease, Piano
+
+
+def inject_ended_bills(data: dict) -> dict:
+    """End the bills in ENDED_BILLS at their last payment month, whenever the script runs."""
+    last: dict[int, str] = {}
+    for inst in data["payment_instances"]:
+        if inst["bill_id"] in ENDED_BILLS:
+            last[inst["bill_id"]] = max(inst["period"], last.get(inst["bill_id"], ""))
+    for bill in data["bill_templates"]:
+        if bill["id"] in ENDED_BILLS:
+            bill["end_period"] = last.get(bill["id"]) or bill["start_period"]
+    return data
+
+
 def inject_subscriptions_lifecycle(data: dict) -> dict:
-    """Completes the Subscriptions category so it shows every bill lifecycle state: Cloud
-    Storage 2TB and Spotify are already paused with payments (Resume only), so this adds a
-    draft and a paused bill with no payments at all (Resume and Delete)."""
+    """Completes the Subscriptions category so it shows every bill lifecycle state: active
+    bills, a draft, bills that ended for good (Spotify, Cloud Storage 2TB with history, and
+    one that ended before its first payment, deletable without a warning) and a bill on a
+    break that returns in a few months (Fitness App)."""
     today = today_in_demo_zone()
     SUBSCRIPTIONS = 6
-    ny, m0 = divmod(today.year * 12 + today.month - 1 + 2, 12)
-    start = f"{ny}-{m0 + 1:02d}"
+
+    def period_at(offset: int) -> str:
+        idx = today.year * 12 + today.month - 1 + offset
+        return f"{idx // 12}-{idx % 12 + 1:02d}"
+
     created_at = f"{today.isoformat()}T09:00:00+00:00"
     base = {"category_id": SUBSCRIPTIONS, "interval": 1, "frequency": "monthly",
             "currency": "EUR", "end_period": None, "created_at": created_at}
     data["bill_templates"].extend([
         {**base, "id": 35, "name": "Magazine Bundle", "amount": 14.0, "due_day": 8,
          "notes": "Waiting for the offer to start", "status": "draft",
-         "start_period": start},
+         "start_period": period_at(2)},
         {**base, "id": 36, "name": "Audiobook Plan", "amount": 9.5, "due_day": 8,
-         "notes": "Paused before the first payment", "status": "paused",
-         "start_period": start},
+         "notes": "Ended before the first payment", "status": "active",
+         "start_period": period_at(-3), "end_period": period_at(-3)},
+        {**base, "id": 37, "name": "Fitness App", "amount": 11.0, "due_day": 12,
+         "notes": "On a break, payments return in a few months", "status": "active",
+         "start_period": period_at(-4), "end_period": period_at(-1),
+         "resume_period": period_at(3)},
     ])
+    for n, offset in enumerate(range(-4, 0)):
+        period = period_at(offset)
+        y, m = map(int, period.split("-"))
+        due = date(y, m, 12)
+        paid_at = f"{(due - timedelta(days=1)).isoformat()}T09:00:00+00:00"
+        data["payment_instances"].append({
+            "id": 7700 + n, "bill_id": 37, "period": period, "slot": 0,
+            "due_date": due.isoformat(), "amount": 11.0, "status": "paid",
+            "paid_at": paid_at, "paid_amount": 11.0, "notes": None,
+            "created_at": paid_at,
+            "reminder_sent_upcoming": True, "reminder_sent_overdue": False,
+        })
     return data
 
 
@@ -404,6 +442,7 @@ def restore(session: requests.Session, token: str) -> None:
     data = inject_last_payment_bill(data)
     data = inject_draft_bills(data)
     data = inject_subscriptions_lifecycle(data)
+    data = inject_ended_bills(data)
     payload = json.dumps(data)
     r = session.post(
         f"{BASE_URL}/export/restore",

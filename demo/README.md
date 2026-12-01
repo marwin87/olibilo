@@ -26,7 +26,7 @@ All notifications are switched off for this account (email, Telegram, browser), 
 | Car Insurance | Insurance | Annual | €680.00 | |
 | Gym Membership | Healthcare | Monthly | €45.00 | |
 | Property Tax | Housing | Monthly, every 3 months | €210.00 | |
-| Spotify *(archived bill)* | Subscriptions | Monthly | €10.99 | |
+| Spotify *(ended bill)* | Subscriptions | Monthly | €10.99 | ended for good after its last paid month (`ENDED_BILLS` in `seed.py`): hidden behind **Show ended**, deletable with its history |
 | Tyre Change | Transport | One-off | €180.00 | |
 | Old Music App | **Streaming (Old)** *(archived category)* | Monthly | €4.99 | bill stays active — category is what's archived |
 | Coworking Desk | **Side Hustle** *(custom category)* | Monthly | €120.00 | |
@@ -35,16 +35,17 @@ All notifications are switched off for this account (email, Telegram, browser), 
 | Phone Installments | Loans | Monthly | 129.00 PLN | **fixed term** (`end_period` 2026-12) — no payments generated after the last month |
 | Climbing Gym Entries | Entertainment | Monthly | €12.00 | **several payment days** (3rd, 10th, 17th): one payment tile per day, every month |
 | Concert Tickets | Entertainment | One-off | €65.00 | **several dates in different months**: one payment per date |
-| Yoga Studio Membership *(archived bill)* | Healthcare | Monthly | €60.00 | |
-| Cloud Storage 2TB *(archived bill)* | Subscriptions | Monthly | €9.99 | |
-| Car Lease *(archived bill)* | Transport | Monthly | €310.00 | |
-| Piano Lessons *(archived bill)* | Education | Monthly | €40.00 | |
+| Yoga Studio Membership *(ended bill)* | Healthcare | Monthly | €60.00 | |
+| Cloud Storage 2TB *(ended bill)* | Subscriptions | Monthly | €9.99 | |
+| Car Lease *(ended bill)* | Transport | Monthly | €310.00 | |
+| Piano Lessons *(ended bill)* | Education | Monthly | €40.00 | |
 | Course Instalments | Education | Monthly | €75.00 | **fixed term ending this month** (`inject_last_payment_bill` in `seed.py`): the current month's payment gets the "Last" ribbon |
 | New Apartment Rent, Bike Insurance, Dentist Visits *(drafts)* | Housing, Insurance, Healthcare | Monthly, annual, one-off | €950.00, €85.00, €120.00 | **not activated yet**: no payments, Draft ribbon and Generate payments button on the Bills page (`inject_draft_bills` in `seed.py`) |
-| Magazine Bundle *(draft)* | Subscriptions | Monthly | €14.00 | draft in the Subscriptions category, which holds every lifecycle state: active bills, drafts, paused with payments (Spotify, Cloud Storage 2TB), and the paused bill below (`inject_subscriptions_lifecycle` in `seed.py`) |
-| Audiobook Plan *(paused, no payments)* | Subscriptions | Monthly | €9.50 | paused before its first payment, so the tile offers **Delete** next to Resume |
+| Magazine Bundle *(draft)* | Subscriptions | Monthly | €14.00 | draft in the Subscriptions category, which holds every lifecycle state: active bills, a draft, ended bills (Spotify, Cloud Storage 2TB), one ended before its first payment (below) and a bill on a break (Fitness App) (`inject_subscriptions_lifecycle` in `seed.py`) |
+| Audiobook Plan *(ended, no payments)* | Subscriptions | Monthly | €9.50 | ended before its first payment, so **Delete** works without any warning |
+| Fitness App *(on a break)* | Subscriptions | Monthly | €11.00 | `end_period` last month, `resume_period` in 3 months: **Paused** ribbon and "Resumes: …" on the tile, 4 paid payments, no Delete |
 
-6 bills are archived in total, spread across 4 categories, so the Archive page (`/dashboard/bills/archived`) has enough entries to exercise its category filter and sort.
+6 bills have ended for good (Spotify, Yoga Studio, Cloud Storage 2TB, Car Lease, Piano Lessons, Audiobook Plan), across 4 categories. They are hidden from the Bills list until **Show ended** is pressed, and deleting one with paid payments shows the confirmation that its history goes too.
 
 **80 payment instances** in `seed_data.json` (180 after the seed script adds the generated ones below) covering all statuses:
 - **paid** — historical records with `paid_at` timestamps, across all four combinations of full/partial amount and with/without a note
