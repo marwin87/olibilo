@@ -9,6 +9,7 @@ Notable changes, release by release.
 - Pause a bill for a few months by setting its last payment month and the month payments return, in one form
 - Ended bills are hidden from the list, with a "Show ended" button to see them
 - Delete an ended bill together with its paid payments, after a confirmation
+- Payments open sorted with unpaid first across all categories
 
 ## v1.6.0 — 17-11-2026
 

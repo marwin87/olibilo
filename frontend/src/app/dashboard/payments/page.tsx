@@ -45,19 +45,19 @@ import { useSwipe } from "@/hooks/useSwipe";
 import { toastName, useToast } from "@/context/toast-context";
 
 type PaymentSortOption =
-  | "category-az"
-  | "category-za"
-  | "paid-first"
-  | "unpaid-first"
+  | "all-unpaid-first"
   | "all-paid-first"
-  | "all-unpaid-first";
+  | "unpaid-first"
+  | "paid-first"
+  | "category-az"
+  | "category-za";
 const PAYMENT_SORT_OPTIONS: PaymentSortOption[] = [
+  "all-unpaid-first",
+  "all-paid-first",
+  "unpaid-first",
+  "paid-first",
   "category-az",
   "category-za",
-  "paid-first",
-  "unpaid-first",
-  "all-paid-first",
-  "all-unpaid-first",
 ];
 import {
   PaymentActionProvider,
@@ -362,19 +362,19 @@ function PaymentsPageInner() {
 
   const [sortOption, setSortOption] = useSortOption<PaymentSortOption>(
     VIEW_STATE_KEYS.paymentsSort,
-    "category-az",
+    "all-unpaid-first",
     PAYMENT_SORT_OPTIONS,
   );
   const isGlobalSort = sortOption === "all-paid-first" || sortOption === "all-unpaid-first";
   const categorySortOrder: CategorySortOrder = sortOption === "category-za" ? "za" : "az";
   const sortedCategories = sortCategoriesByLabel(activeCategories, categorySortOrder, tCategories);
   const sortOptions = [
+    { value: "all-unpaid-first", label: tFilters("sortAllUnpaidFirst") },
+    { value: "all-paid-first", label: tFilters("sortAllPaidFirst") },
+    { value: "unpaid-first", label: tFilters("sortUnpaidFirst") },
+    { value: "paid-first", label: tFilters("sortPaidFirst") },
     { value: "category-az", label: tFilters("sortCategoryAsc") },
     { value: "category-za", label: tFilters("sortCategoryDesc") },
-    { value: "paid-first", label: tFilters("sortPaidFirst") },
-    { value: "unpaid-first", label: tFilters("sortUnpaidFirst") },
-    { value: "all-paid-first", label: tFilters("sortAllPaidFirst") },
-    { value: "all-unpaid-first", label: tFilters("sortAllUnpaidFirst") },
   ];
 
   async function handleExportXlsx(scope: ExportScope) {
