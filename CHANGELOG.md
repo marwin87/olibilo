@@ -2,7 +2,7 @@
 
 Notable changes, release by release.
 
-## v1.7.0 — not released yet
+## v1.7.0 — 28-12-2026
 
 ### Features
 
