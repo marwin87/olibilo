@@ -2,6 +2,8 @@
 
 A self-hosted household bill tracker. Define your recurring bills once, then each month's payment instances are generated automatically.
 
+**[See the presentation page with a video demo](https://marwin87.github.io/olibilo/)**
+
 Use it in one of two ways:
 
 - 🐳 **Web app / PWA, run with Docker** (main way) — open it from any phone, tablet or computer; reminders go out as long as the server runs. [Quick start](#-quick-start-without-cloning) · [Install as PWA](#-installing-as-a-pwa)

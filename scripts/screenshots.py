@@ -11,7 +11,7 @@ How it works
   and random ports, so the real data is never touched. It restarts `next dev` if it exits by itself.
 - seed() loads demo/seed.py (demo@demo.com / demo1234, dates relative to today) through the app's API.
 - steps() drives the browser (desktop window 1208x1440, English): log in, then one shot() per image:
-  dashboard, bills (a draft open for editing), settings (theme + language lists open), and payments in
+  dashboard, bills (a draft open for editing), settings (theme + language lists open), notifications, and payments in
   the light, dark and vesperfall themes.
 
 After a run: LOOK at every PNG (cut-off content, error toasts, empty states, a theme caught mid-fade),
@@ -149,6 +149,11 @@ def steps(page: Page, url: str) -> None:
     shot(page, "settings")
     page.get_by_role("button", name="Change theme").click()
     page.get_by_role("button", name="Switch language").click()
+
+    # reminders (used by the landing page in site/, not by the README)
+    page.get_by_role("tab", name="Notifications").click()
+    expect(page.get_by_text("Mail server", exact=True)).to_be_visible()
+    shot(page, "notifications")
 
     # payments of the month, in each theme
     page.goto("/dashboard/payments")

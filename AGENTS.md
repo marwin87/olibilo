@@ -20,6 +20,7 @@ Olibilo is a household bill-tracking PWA. Stack: Next.js 16 (App Router, TypeScr
 frontend/   Next.js 16 PWA — App Router, src/, Tailwind
 backend/    FastAPI — app/{routers,models,schemas,services,core}/, alembic/, tests/
 demo/       Seed data + demo image
+site/       Landing page (EN/PL), published to GitHub Pages by ci.yml with assets/ next to it
 context/    10x workflow artifacts (foundation/ PRD, tech-stack, roadmap, test-plan; archive/history.md)
 SQLite     single file /data/olibilo.db, `app_data` named volume
 ```
@@ -36,6 +37,15 @@ See `@context/foundation/prd.md` for domain rules and `@context/foundation/tech-
 - `docker compose exec backend alembic revision --autogenerate -m "<desc>"` — new migration (then `upgrade head`)
 
 API docs: `http://localhost:8010/docs`.
+
+## Demo video
+
+For a portfolio/feature video run `scripts/demo_video.py` (command in its docstring); don't write a new recorder. It films the demo account (`demo@demo.com`) on a temporary database, never the real stack.
+
+- A new feature is a new step in `film()`: `caption()` (English), `click()`, `type_in()`, `nav()`; labels come from `frontend/messages/en.json`. Keep the film around 90 s, or make a separate shorter one per feature.
+- `get_by_label` also matches the list search boxes; anchor the label and check what got filled.
+- Check `build/demo/sheet.jpg` before reporting, then `git checkout -- frontend/AGENTS.md` (`next dev` rewrites it).
+- The video is silent and goes to `assets/olibilo-demo.mp4`; stage it like the screenshots.
 
 ## Coding Style & Conventions
 
