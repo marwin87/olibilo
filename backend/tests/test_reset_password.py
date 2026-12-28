@@ -1,4 +1,4 @@
-"""Integration tests for forgot-password / reset-password / smtp-status endpoints."""
+"""Integration tests for forgot-password / reset-password endpoints."""
 
 import hashlib
 from datetime import UTC, datetime, timedelta
@@ -9,34 +9,11 @@ from sqlalchemy.orm import Session
 
 from app.models.reset_token import PasswordResetToken
 from app.services.notify import NotificationError
-from tests.conftest import register_and_login
+from tests.conftest import register_and_login, set_mail
 
 
 def _token_hash(raw: str) -> str:
     return hashlib.sha256(raw.encode()).hexdigest()
-
-
-# ---------------------------------------------------------------------------
-# smtp-status
-# ---------------------------------------------------------------------------
-
-
-def test_smtp_status_unconfigured(client_db):
-    client, _ = client_db
-    with patch("app.routers.auth.settings") as mock_settings:
-        mock_settings.smtp_host = None
-        r = client.get("/auth/smtp-status")
-    assert r.status_code == 200
-    assert r.json() == {"configured": False}
-
-
-def test_smtp_status_configured(client_db):
-    client, _ = client_db
-    with patch("app.routers.auth.settings") as mock_settings:
-        mock_settings.smtp_host = "smtp.example.com"
-        r = client.get("/auth/smtp-status")
-    assert r.status_code == 200
-    assert r.json() == {"configured": True}
 
 
 # ---------------------------------------------------------------------------
@@ -202,25 +179,15 @@ def test_forgot_password_smtp_failure_still_returns_200(
     client, db = client_db
     register_and_login(client, "smtpfail@example.com", "password123")
 
-    with (
-        patch("app.routers.auth.settings") as mock_settings,
-        patch(
-            "app.routers.auth.send_password_reset_email",
-            side_effect=NotificationError("connection refused"),
-        ),
-    ):
-        mock_settings.smtp_host = "smtp.example.com"
-        mock_settings.smtp_port = 587
-        mock_settings.smtp_user = None
-        mock_settings.smtp_password = None
-        mock_settings.smtp_use_tls = True
-        mock_settings.reminder_from = ""
-        mock_settings.app_base_url = "http://localhost:3010"
-        mock_settings.password_reset_token_expire_minutes = 60
-
+    set_mail("smtpfail@example.com")
+    with patch(
+        "app.routers.auth.send_password_reset_email",
+        side_effect=NotificationError("connection refused"),
+    ) as send:
         resp = client.post(
             "/auth/forgot-password", json={"email": "smtpfail@example.com"}
         )
+    send.assert_called_once()
 
     assert resp.status_code == 200
     assert "reset link" in resp.json()["message"].lower()
@@ -230,10 +197,8 @@ def test_reset_link_carries_token_in_fragment_not_query(client_db):
     client, _ = client_db
     register_and_login(client, "frag@example.com")
 
-    with (
-        patch("app.routers.auth.settings.smtp_host", "smtp.example.com"),
-        patch("app.routers.auth.send_password_reset_email") as send,
-    ):
+    set_mail("frag@example.com")
+    with patch("app.routers.auth.send_password_reset_email") as send:
         client.post("/auth/forgot-password", json={"email": "frag@example.com"})
 
     url = send.call_args.kwargs["reset_url"]

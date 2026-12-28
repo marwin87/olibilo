@@ -34,7 +34,7 @@
         "forgotPasswordSubtitle": "Vul je e-mailadres in en we sturen je een link om je wachtwoord opnieuw in te stellen.",
         "sendResetLink": "Resetlink versturen",
         "sendingResetLink": "Bezig met versturen…",
-        "resetLinkSent": "Als dit e-mailadres is geregistreerd, ontvang je binnenkort een resetlink.",
+        "resetLinkSent": "Als voor dit account een mailserver is ingesteld, ontvang je binnenkort een link.",
         "resetPasswordTitle": "Nieuw wachtwoord instellen",
         "resetPasswordSubtitle": "Vul je nieuwe wachtwoord in en bevestig het.",
         "newPasswordLabel": "Nieuw wachtwoord",
@@ -47,7 +47,7 @@
         "forgotPasswordFailed": "Er is iets misgegaan. Probeer het opnieuw."
     },
     "Common": {
-        "smtpNotConfigured": "E-mail is niet geconfigureerd. Controleer de SMTP-configuratie.",
+        "smtpNotConfigured": "Stel je mailserver in via Instellingen → Meldingen.",
         "showPassword": "Wachtwoord tonen",
         "hidePassword": "Wachtwoord verbergen"
     },
@@ -357,7 +357,8 @@
             "currency": "Valuta en getalnotatie",
             "export": "Instellingen voor Excel-export",
             "pdf": "Instellingen voor PDF-export",
-            "share": "Instelling voor delen per e-mail"
+            "share": "Instelling voor delen per e-mail",
+            "mail": "Mailserver (zonder wachtwoord)"
         }
     },
     "SnapshotRecoverySection": {
@@ -517,7 +518,9 @@
             "enable": "Meldingen inschakelen",
             "toggle": "Browsermeldingen inschakelen",
             "osHint": "Geen meldingen zichtbaar? De meldingsinstellingen van het besturingssysteem controleren (macOS: Systeeminstellingen → Meldingen).",
-            "blockedWarning": "Browsermeldingen zijn geblokkeerd. Inschakelen via de instellingen van de browser of het besturingssysteem."
+            "blockedWarning": "Browsermeldingen zijn geblokkeerd. Inschakelen via de instellingen van de browser of het besturingssysteem.",
+            "desktopTitle": "Systeemmeldingen",
+            "desktopToggle": "Systeemmeldingen tonen"
         },
         "telegramNotifications": {
             "title": "Telegram-meldingen",
@@ -605,7 +608,30 @@
             "remove": "{email} verwijderen"
         },
         "categoryDeleted": "Categorie verwijderd",
-        "categoryInUseArchived": "Categorie wordt door rekeningen gebruikt en is daarom gearchiveerd"
+        "categoryInUseArchived": "Categorie wordt door rekeningen gebruikt en is daarom gearchiveerd",
+        "smtp": {
+            "title": "Mailserver",
+            "description": "Het account waarmee Olibilo je e-mailherinneringen verstuurt.",
+            "host": "Serveradres",
+            "port": "Poort",
+            "user": "Gebruikersnaam",
+            "password": "Wachtwoord",
+            "passwordSaved": "Opgeslagen. Typ om te vervangen",
+            "from_addr": "Afzenderadres (optioneel)",
+            "useTls": "Versleutelde verbinding (STARTTLS)",
+            "sendTest": "Test versturen",
+            "testSent": "Testmail verstuurd",
+            "testFailed": "De testmail kon niet worden verstuurd. Controleer adres, gebruikersnaam en wachtwoord.",
+            "saveFailed": "Opslaan mislukt. De wachtwoordopslag van het systeem is mogelijk vergrendeld.",
+            "loadFailed": "De mailinstellingen konden niet worden geladen.",
+            "passwordRequired": "De servergegevens zijn gewijzigd. Typ het wachtwoord opnieuw.",
+            "badPort": "Gebruik op deze server poort 25, 465, 587 of 2525."
+        },
+        "autostart": {
+            "title": "Starten met de computer",
+            "description": "Herinneringen worden alleen verstuurd terwijl Olibilo draait.",
+            "toggle": "Olibilo starten bij het inloggen"
+        }
     },
     "Categories": {
         "housing": "Wonen",
@@ -843,13 +869,14 @@
                 "q": "Hoe worden herinneringen ingeschakeld?",
                 "s1": "Open <b>{settings}</b> → <b>{tabNotifications}</b>.",
                 "s2": "Zet herinneringen per e-mail, browser of Telegram aan en kies wanneer ze moeten komen.",
-                "s3": "E-mail en Telegram hebben eerst een korte instelling nodig. De pagina laat zien wat in te vullen is."
+                "s3": "Voor e-mail moet eerst <b>{mailServer}</b> zijn ingevuld, Telegram heeft een eigen korte instelling."
             },
             "backup": {
                 "q": "Hoe wordt een back-up gemaakt?",
                 "s1": "Open <b>{settings}</b> → <b>{tabBackup}</b>.",
                 "s2": "Tik op <b>{backup}</b>, kies wat erin moet en download het bestand.",
-                "s3": "Bewaar het bestand op een veilige plek."
+                "s3": "Bewaar het bestand op een veilige plek.",
+                "s4": "De mailserver wordt zonder wachtwoord opgeslagen: voer het na herstel op een ander account of een andere computer opnieuw in."
             },
             "restore": {
                 "q": "Hoe worden gegevens uit een back-up teruggehaald?",
@@ -879,6 +906,24 @@
                 "q": "Hoe komt de app op een telefoon?",
                 "s1": "Open de app in de browser van de telefoon.",
                 "s2": "Kies in het browsermenu “Toevoegen aan beginscherm” (iPhone: Deel → “Zet op beginscherm”)."
+            },
+            "remindersDesktop": {
+                "q": "Hoe zet je herinneringen aan?",
+                "s1": "Open <b>{settings}</b> → <b>{tabNotifications}</b>.",
+                "s2": "Zet herinneringen via e-mail, systeem of Telegram aan en kies wanneer ze moeten komen.",
+                "s3": "Voor e-mail moet eerst <b>{mailServer}</b> zijn ingevuld, Telegram heeft een eigen korte instelling."
+            },
+            "mailServer": {
+                "q": "Hoe stel je e-mail in?",
+                "s1": "Open <b>{settings}</b> → <b>{tabNotifications}</b> → <b>{mailServer}</b> en vul server, gebruikersnaam en wachtwoord in.",
+                "s2": "Gmail en vergelijkbare diensten vragen een ‘app-wachtwoord’, dat je aanmaakt in de beveiligingsinstellingen van het mailaccount.",
+                "s3": "Sla op en druk dan op <b>{sendTest}</b>.",
+                "s4": "Elk account heeft zijn eigen mailserver. Zonder die krijg je geen e-mail, ook niet om je wachtwoord te herstellen."
+            },
+            "keepRunning": {
+                "q": "Waarom kwam er geen herinnering?",
+                "s1": "Herinneringen worden alleen verstuurd als de computer aan staat en Olibilo draait. Het venster sluiten stopt het niet.",
+                "s2": "Stond de computer een hele dag uit, dan worden de herinneringen van die dag niet later verstuurd."
             }
         },
         "searchPlaceholder": "Zoeken in help…",

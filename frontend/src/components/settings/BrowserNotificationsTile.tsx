@@ -1,8 +1,11 @@
 "use client";
 
+import { useState } from "react";
 import { Bell, BellOff } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useNotifications } from "@/hooks/useNotifications";
+import { IS_DESKTOP } from "@/lib/desktop";
+import { updateMe } from "@/lib/user-api";
 import type { UserProfile } from "@/lib/user-api";
 import { Switch } from "@/components/ui/Switch";
 import { Tile } from "./Tile";
@@ -25,17 +28,30 @@ export function BrowserNotificationsTile({
     profile.browser_notifications_enabled,
   );
 
+  // Desktop notifications come from the app itself: no browser permission to ask for.
+  const [desktopOn, setDesktopOn] = useState(profile.browser_notifications_enabled);
+
+  function changeDesktop(v: boolean) {
+    setDesktopOn(v);
+    updateMe({ browser_notifications_enabled: v }).then(
+      () => showToast(tp("settingsSaved")),
+      () => setDesktopOn(!v),
+    );
+  }
+
   return (
     <Tile
       color="yellow"
       icon={Bell}
-      title={tp("browserNotifications.title")}
+      title={tp(IS_DESKTOP ? "browserNotifications.desktopTitle" : "browserNotifications.title")}
       description={tp("browserNotifications.description")}
       t={t}
       isCollapsed={isCollapsed}
       onToggle={onToggle}
     >
-      {permission === "denied" ? (
+      {IS_DESKTOP ? (
+        <Switch checked={desktopOn} onChange={changeDesktop} label={tp("browserNotifications.desktopToggle")} />
+      ) : permission === "denied" ? (
         <div className="flex items-start gap-2 rounded-lg bg-red-50 dark:bg-red-900/30 border border-red-200 dark:border-red-700 px-3 py-2">
           <BellOff size={15} className="text-red-600 dark:text-red-400 mt-0.5 shrink-0" />
           <p className="text-sm text-red-700 dark:text-red-300">

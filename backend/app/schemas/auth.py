@@ -279,9 +279,5 @@ class ResetPasswordRequest(BaseModel):
     new_password: Password
 
 
-class SmtpStatusResponse(BaseModel):
-    configured: bool
-
-
 class MessageResponse(BaseModel):
     message: str

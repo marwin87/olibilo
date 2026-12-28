@@ -1,3 +1,4 @@
+import { rememberAccount } from "@/lib/account-key";
 import { apiFetch } from "@/lib/api";
 import type { Locale } from "@/context/locale-context";
 import type { Theme } from "@/lib/theme";
@@ -57,7 +58,10 @@ export interface UserProfile {
 }
 
 export function fetchMe(): Promise<UserProfile> {
-  return apiFetch<UserProfile>("/auth/me");
+  return apiFetch<UserProfile>("/auth/me").then((profile) => {
+    if (profile) rememberAccount(profile.email);
+    return profile;
+  });
 }
 
 export function updateMe(

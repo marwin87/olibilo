@@ -34,7 +34,7 @@
         "forgotPasswordSubtitle": "Saisissez votre email et nous vous enverrons un lien de réinitialisation.",
         "sendResetLink": "Envoyer le lien de réinitialisation",
         "sendingResetLink": "Envoi en cours…",
-        "resetLinkSent": "Si cet email est enregistré, vous recevrez bientôt un lien de réinitialisation.",
+        "resetLinkSent": "Si un serveur de messagerie est configuré pour ce compte, vous recevrez bientôt un lien.",
         "resetPasswordTitle": "Définissez un nouveau mot de passe",
         "resetPasswordSubtitle": "Saisissez et confirmez votre nouveau mot de passe.",
         "newPasswordLabel": "Nouveau mot de passe",
@@ -47,7 +47,7 @@
         "forgotPasswordFailed": "Une erreur s'est produite. Veuillez réessayer."
     },
     "Common": {
-        "smtpNotConfigured": "L'email n'est pas configuré. Vérifiez la configuration SMTP.",
+        "smtpNotConfigured": "Configurez votre serveur de messagerie dans Paramètres → Notifications.",
         "showPassword": "Afficher le mot de passe",
         "hidePassword": "Masquer le mot de passe"
     },
@@ -357,7 +357,8 @@
             "currency": "Devise et format numérique",
             "export": "Paramètres d'export Excel",
             "pdf": "Paramètres d'export PDF",
-            "share": "Paramètre de partage par e-mail"
+            "share": "Paramètre de partage par e-mail",
+            "mail": "Serveur de messagerie (sans mot de passe)"
         }
     },
     "SnapshotRecoverySection": {
@@ -517,7 +518,9 @@
             "enable": "Activer les notifications",
             "toggle": "Activer les notifications du navigateur",
             "osHint": "Les notifications n’apparaissent pas ? Vérifier les paramètres de notification du système (macOS : Réglages Système → Notifications).",
-            "blockedWarning": "Les notifications du navigateur sont bloquées. Les activer dans les paramètres du navigateur ou du système d'exploitation."
+            "blockedWarning": "Les notifications du navigateur sont bloquées. Les activer dans les paramètres du navigateur ou du système d'exploitation.",
+            "desktopTitle": "Notifications système",
+            "desktopToggle": "Afficher les notifications système"
         },
         "telegramNotifications": {
             "title": "Notifications Telegram",
@@ -605,7 +608,30 @@
             "remove": "Retirer {email}"
         },
         "categoryDeleted": "Catégorie supprimée",
-        "categoryInUseArchived": "La catégorie est utilisée par des factures, elle a donc été archivée à la place"
+        "categoryInUseArchived": "La catégorie est utilisée par des factures, elle a donc été archivée à la place",
+        "smtp": {
+            "title": "Serveur de messagerie",
+            "description": "Le compte depuis lequel Olibilo envoie vos rappels par e-mail.",
+            "host": "Adresse du serveur",
+            "port": "Port",
+            "user": "Identifiant",
+            "password": "Mot de passe",
+            "passwordSaved": "Enregistré. Saisissez pour remplacer",
+            "from_addr": "Adresse de l’expéditeur (facultatif)",
+            "useTls": "Connexion chiffrée (STARTTLS)",
+            "sendTest": "Envoyer un test",
+            "testSent": "E-mail de test envoyé",
+            "testFailed": "L’e-mail de test n’a pas pu être envoyé. Vérifiez l’adresse, l’identifiant et le mot de passe.",
+            "saveFailed": "Enregistrement impossible. Le trousseau du système est peut-être verrouillé.",
+            "loadFailed": "Impossible de charger les réglages de messagerie.",
+            "passwordRequired": "Les informations du serveur ont changé. Saisissez à nouveau le mot de passe.",
+            "badPort": "Sur ce serveur, utilisez le port 25, 465, 587 ou 2525."
+        },
+        "autostart": {
+            "title": "Démarrer avec l’ordinateur",
+            "description": "Les rappels ne sont envoyés que lorsque Olibilo fonctionne.",
+            "toggle": "Lancer Olibilo à l’ouverture de session"
+        }
     },
     "Categories": {
         "housing": "Logement",
@@ -843,13 +869,14 @@
                 "q": "Comment recevoir des rappels ?",
                 "s1": "Ouvrez <b>{settings}</b> → <b>{tabNotifications}</b>.",
                 "s2": "Activez les rappels par e-mail, navigateur ou Telegram et choisissez quand les recevoir.",
-                "s3": "L’e-mail et Telegram demandent une courte configuration. La page indique quoi remplir."
+                "s3": "L’e-mail demande d’abord de remplir <b>{mailServer}</b>, et Telegram une courte configuration à part."
             },
             "backup": {
                 "q": "Comment faire une sauvegarde ?",
                 "s1": "Ouvrez <b>{settings}</b> → <b>{tabBackup}</b>.",
                 "s2": "Appuyez sur <b>{backup}</b>, choisissez quoi inclure et téléchargez le fichier.",
-                "s3": "Gardez le fichier en lieu sûr."
+                "s3": "Gardez le fichier en lieu sûr.",
+                "s4": "Le serveur de messagerie est enregistré sans mot de passe : après une restauration sur un autre compte ou ordinateur, saisissez-le à nouveau."
             },
             "restore": {
                 "q": "Comment récupérer les données depuis une sauvegarde ?",
@@ -879,6 +906,24 @@
                 "q": "Comment mettre l’appli sur un téléphone ?",
                 "s1": "Ouvrez l’appli dans le navigateur du téléphone.",
                 "s2": "Dans le menu du navigateur, choisissez « Ajouter à l’écran d’accueil » (iPhone : Partager → « Sur l’écran d’accueil »)."
+            },
+            "remindersDesktop": {
+                "q": "Comment activer les rappels ?",
+                "s1": "Ouvrez <b>{settings}</b> → <b>{tabNotifications}</b>.",
+                "s2": "Activez les rappels par e-mail, système ou Telegram et choisissez quand ils doivent arriver.",
+                "s3": "L’e-mail demande d’abord de remplir <b>{mailServer}</b>, et Telegram une courte configuration à part."
+            },
+            "mailServer": {
+                "q": "Comment configurer l’e-mail ?",
+                "s1": "Ouvrez <b>{settings}</b> → <b>{tabNotifications}</b> → <b>{mailServer}</b> et indiquez le serveur, l’identifiant et le mot de passe.",
+                "s2": "Gmail et les services similaires exigent un « mot de passe d’application », créé dans les réglages de sécurité du compte.",
+                "s3": "Enregistrez, puis appuyez sur <b>{sendTest}</b>.",
+                "s4": "Chaque compte a son propre serveur de messagerie. Sans lui, aucun e-mail ne vous est envoyé, même pour réinitialiser le mot de passe."
+            },
+            "keepRunning": {
+                "q": "Pourquoi aucun rappel n’est arrivé ?",
+                "s1": "Les rappels ne sont envoyés que si l’ordinateur est allumé et qu’Olibilo fonctionne. Fermer la fenêtre ne l’arrête pas.",
+                "s2": "Si l’ordinateur est resté éteint toute une journée, les rappels de ce jour ne sont pas envoyés plus tard."
             }
         },
         "searchPlaceholder": "Rechercher dans l’aide…",

@@ -35,8 +35,8 @@ export function ShareSettingsTile({
   const [smtpConfigured, setSmtpConfigured] = useState<boolean | null>(null);
 
   useEffect(() => {
-    apiFetch<{ configured: boolean }>("/auth/smtp-status")
-      .then((d) => setSmtpConfigured(d?.configured ?? false))
+    apiFetch<{ host: string }>("/auth/smtp")
+      .then((d) => setSmtpConfigured(Boolean(d?.host)))
       .catch(() => setSmtpConfigured(false));
   }, []);
 

@@ -1,5 +1,6 @@
 "use client";
 
+import { accountKey } from "@/lib/account-key";
 import { useCallback, useState } from "react";
 
 // Every page's collapse-state storage key, in one place so a fresh login can
@@ -14,7 +15,7 @@ export const COLLAPSED_CATEGORIES_KEYS = {
 function readFromStorage(storageKey: string): Set<string> {
   if (typeof window === "undefined") return new Set<string>();
   try {
-    const raw = localStorage.getItem(storageKey);
+    const raw = localStorage.getItem(accountKey(storageKey));
     if (raw) {
       const parsed: unknown = JSON.parse(raw);
       if (Array.isArray(parsed)) {
@@ -38,7 +39,7 @@ export function useCollapsedCategories(
   const persist = useCallback(
     (next: Set<string>) => {
       try {
-        localStorage.setItem(storageKey, JSON.stringify([...next]));
+        localStorage.setItem(accountKey(storageKey), JSON.stringify([...next]));
       } catch {
         // ignore storage errors (e.g. private browsing quota)
       }

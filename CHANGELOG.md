@@ -2,6 +2,19 @@
 
 Notable changes, release by release.
 
+## v1.8.0 — unreleased
+
+### Breaking changes
+
+- `SMTP_*` in `.env` is no longer used — after updating, each account enters its mail server in Settings
+
+### Features
+
+- Desktop app for macOS — no Docker needed
+- Each account sets up its own mail server in Settings
+- Backups include your mail server settings, without the password
+- E-mails and exports show the same copyright line as the app
+
 ## v1.7.0 — 28-12-2026
 
 ### Features

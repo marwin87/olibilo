@@ -10,7 +10,7 @@ from sqlalchemy.orm import Session
 from app.core import rate_limit
 from app.core.config import settings
 from app.core.database import get_db
-from app.core.deps import current_user
+from app.core.deps import current_user, signed_in
 from app.core.i18n import BRAND
 from app.core.security import (
     DUMMY_PASSWORD_HASH,
@@ -34,12 +34,12 @@ from app.schemas.auth import (
     SendNotificationNowOut,
     ServerTimeOut,
     ShareMonthRequest,
-    SmtpStatusResponse,
     UserProfileOut,
     UserProfileUpdate,
 )
 from app.services.categories import seed_default_categories
 from app.services.email import send_password_reset_email
+from app.services.mail import config_for, forget
 from app.services.notify import NotificationError, encrypt_secret, telegram_url
 from app.services.notify import send as notify_send
 from app.services.reminder_job import (
@@ -68,7 +68,7 @@ _RESET_PER_IP_WINDOW = 20
 
 def _set_auth_cookie(response: Response, token: str) -> None:
     """Set the JWT as an HttpOnly cookie plus a non-HttpOnly presence flag."""
-    secure = settings.environment != "development"
+    secure = settings.cookie_secure
     max_age = settings.access_token_expire_minutes * 60
     response.set_cookie(
         key="access_token",
@@ -176,6 +176,7 @@ def logout(
     # Invalidates every token issued for this user, not just the current one.
     user.token_version += 1
     db.commit()
+    signed_in.account = None
     _clear_auth_cookies(response)
 
 
@@ -229,8 +230,11 @@ def delete_me(
 ):
     # Irreversible, so a stolen session alone must not be enough.
     _check_current_password(user, body.current_password)
+    mail_secret = user.smtp_password
     db.delete(user)
     db.commit()
+    forget(mail_secret)
+    signed_in.account = None
     _clear_auth_cookies(response)
 
 
@@ -259,7 +263,7 @@ def _channel_or_400(user: User, name: str) -> Channel:
         if not telegram_url(user):
             raise HTTPException(status_code=400, detail="Telegram not configured")
         return TELEGRAM
-    if settings.smtp_host is None:
+    if user.smtp_host is None:
         raise HTTPException(status_code=400, detail="SMTP not configured")
     return EMAIL
 
@@ -344,11 +348,6 @@ def change_email(
     return user
 
 
-@router.get("/smtp-status", response_model=SmtpStatusResponse)
-def smtp_status():
-    return SmtpStatusResponse(configured=settings.smtp_host is not None)
-
-
 @router.post("/send-telegram-test", response_model=MessageResponse)
 def send_telegram_test(user: User = Depends(current_user)):
     url = telegram_url(user)
@@ -400,29 +399,24 @@ def forgot_password(
             expires_at=expires_at,
         )
     )
+    config = config_for(user)
+    recipient, user_id = user.email, user.id
+    language = user.language_preference or "en"
+    db.expire_on_commit = False
     db.commit()
 
-    if settings.smtp_host:
+    if config:  # only ever the account's own server
         reset_url = f"{settings.app_base_url}/reset-password#token={raw_token}"
         try:
             send_password_reset_email(
-                smtp_host=settings.smtp_host,
-                smtp_port=settings.smtp_port,
-                smtp_user=settings.smtp_user,
-                smtp_password=(
-                    settings.smtp_password.get_secret_value()
-                    if settings.smtp_password
-                    else None
-                ),
-                smtp_use_tls=settings.smtp_use_tls,
-                from_addr=settings.reminder_from or "",
-                to_addr=user.email,
+                **config.args(),
+                to_addr=recipient,
                 reset_url=reset_url,
-                language=user.language_preference or "en",
+                language=language,
                 expires_minutes=settings.password_reset_token_expire_minutes,
             )
         except Exception:
-            _logger.exception("Failed to send password reset email to user %s", user.id)
+            _logger.exception("Failed to send password reset email to user %s", user_id)
 
     return _FORGOT_PASSWORD_RESPONSE
 

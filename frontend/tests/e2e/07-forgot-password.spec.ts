@@ -49,7 +49,7 @@ test('forgot-password form shows success message and reset form redirects to log
 
   // Assert: success confirmation text replaces the form
   await expect(
-    page.getByText("If that email is registered, you'll receive a reset link shortly.")
+    page.getByText("If that account has a mail server set up, you'll receive a reset link shortly.")
   ).toBeVisible();
 
   // ── Part B: reset-password form ───────────────────────────────────────────

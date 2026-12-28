@@ -1,6 +1,9 @@
 import type { MetadataRoute } from "next";
 import { BRAND } from "@/lib/brand";
 
+// Required by the desktop static export.
+export const dynamic = "force-static";
+
 export default function manifest(): MetadataRoute.Manifest {
   return {
     name: BRAND.name,

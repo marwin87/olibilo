@@ -1,6 +1,11 @@
 # <img src="assets/olibilo-icon-1024.png" width="32" alt="Olibilo logo" valign="middle"> Olibilo: Personal payment tracker
 
-A self-hosted household bill tracking PWA. Define your recurring bills once, then each month's payment instances are generated automatically. Mark bills paid from any device — phone, tablet, or desktop.
+A self-hosted household bill tracker. Define your recurring bills once, then each month's payment instances are generated automatically.
+
+Use it in one of two ways:
+
+- 🐳 **Web app / PWA, run with Docker** (main way) — open it from any phone, tablet or computer; reminders go out as long as the server runs. [Quick start](#-quick-start-without-cloning) · [Install as PWA](#-installing-as-a-pwa)
+- 🍎 **macOS app** — no Docker, everything stays on one Mac; reminders go out only while it is running. [Download and install](#-macos-app)
 
 No third-party data sharing. No subscription. Runs locally with Docker Compose or in the cloud. Each user's data is fully isolated.
 
@@ -36,15 +41,15 @@ No third-party data sharing. No subscription. Runs locally with Docker Compose o
 - **End or pause bills** — set the last payment month in the bill form to stop it for good, and add the month payments return to turn it into a break (e.g. stop after November, back in March). Payment history stays intact and months in between stay empty. A bill with nothing paid can be deleted, and so can one that has ended for good: its paid payments go with it after a confirmation.
 - **Category grouping** — bills and payments are grouped under category headers. Every account starts with 9 defaults (Housing, Utilities, Insurance, Subscriptions, Entertainment, Transport, Healthcare, Education, Other); add your own, rename or recolor any of them, or delete ones you no longer use from Settings (a category used by bills is archived instead). Category is required on every bill. Archiving a category hides it from the "new bill" picker but doesn't touch bills already using it — they keep working and stay filterable, just flagged as archived.
 - **Payment tracking** — view upcoming, overdue, and paid bills for any month, grouped by category. Mark as paid with an optional amount override and note. Edit the amount, date and note of any payment afterwards, or revert if you made a mistake. Unpaid bills can also have their due date nudged to a different day in the same month.
-- **Email reminders** — optional, off by default for new accounts. Configure SMTP credentials and a send time (30-minute precision) and the app emails you before or after each bill's due date.
+- **Email reminders** — optional, off by default for new accounts. Each account fills in its own mail server and a send time (30-minute precision) and the app emails you before or after each bill's due date.
 - **Monthly summary email** — optional. On the last day of each month, receive a full summary of what was paid (amount due vs. paid, date) and what was missed, with totals. Toggle it in Settings → Email Notifications. A "Send monthly summary now" button lets you request the current month's snapshot on demand.
 - **Browser notifications** — optional. Get a desktop/mobile notification when a bill is due today (Settings → Browser Notifications).
 - **Email sent indicator** — each payment row shows an `@` icon: gray if no reminder has been sent, amber if one was sent. Click it to see the exact timestamp.
 - **Telegram reminders** — optional. Per-user bot token and chat ID, own schedule and monthly summary, independent of email. See `context/foundation/telegram-setup.md`.
-- **Export & backup** — download payment history as `.xlsx` for the selected month or the whole year (one sheet per month) or a landscape `.pdf` (same columns, one section per month) or a backup file (`.bak`) where you choose what to include (bills & payments, custom categories, email setup, Telegram, languages, default currency, Excel/PDF export settings, sharing and saved recipients; select/deselect all). Restore applies whatever the file contains. Excel and PDF export can each be turned off, and which of its 10 columns are included is configurable, from Settings → Reports.
-- **Share by email** — optional. Email a month's summary to any address from the Payments page. Save your usual recipients in Settings → Reports and tick them in the share dialog instead of retyping, or add one by hand. Requires SMTP.
+- **Export & backup** — download payment history as `.xlsx` for the selected month or the whole year (one sheet per month) or a landscape `.pdf` (same columns, one section per month) or a backup file (`.bak`) where you choose what to include (bills & payments, custom categories, email setup, mail server without its password, Telegram, languages, default currency, Excel/PDF export settings, sharing and saved recipients; select/deselect all). Restore applies whatever the file contains. Excel and PDF export can each be turned off, and which of its 10 columns are included is configurable, from Settings → Reports.
+- **Share by email** — optional. Email a month's summary to any address from the Payments page. Save your usual recipients in Settings → Reports and tick them in the share dialog instead of retyping, or add one by hand. Requires your mail server.
 - **Restore safety net** — before confirming a restore, see a comparison of your current data vs. the backup file (bill/payment counts, backup export date), with a warning if the backup would reduce your data. The server also auto-snapshots your current data immediately before any restore executes, so a mistaken restore can be undone from Settings — even if you proceeded past the warning or called the API directly.
-- **Password reset** — optional. When SMTP is configured, a "Forgot password?" link appears on the login page. Users receive a secure one-time reset link by email (expires after 60 minutes by default).
+- **Password reset** — optional. "Forgot password?" on the login page works for accounts that have a mail server set up: they receive a secure one-time reset link by email (expires after 60 minutes by default).
 - **Multilingual** — English, Polish, German, Spanish, Italian, French, Chinese, Dutch, Portuguese. Language and the set of enabled languages are saved per account. The Excel export, emails and Telegram messages follow it.
 - **Themes** — light, dark and Vesperfall (a warm gold-and-leather dark theme). Switch from the sidebar (or the menu on mobile).
 - **Installable as PWA** — works offline-first on mobile and desktop.
@@ -115,7 +120,7 @@ Go to **Payments**. Use the month selector to browse any period. Click **Mark as
 
 ### 6. Set up email reminders (optional)
 
-Add SMTP credentials to `.env` (see the `# Reminders` section in `.env.example`), then restart (mail is delivered through [Apprise](https://github.com/caronc/apprise), which will also carry other channels later). Open **Settings** in the sidebar (or the menu on mobile) → **Email Notifications** to configure when reminders are sent and which timing windows to use (2 days before, 1 day before, on the day, 1 day after).
+Open **Settings → Notifications → Mail server** and enter your own server, login and password (ports 25, 465, 587 or 2525). Every account sets up its own — nothing is shared, and the password is stored encrypted. Then choose under **Email Notifications** when reminders are sent and which timing windows to use (2 days before, 1 day before, on the day, 1 day after).
 
 Send times and "today" follow your own time zone: it is taken from your browser when you sign up and can be changed under **Settings → Preferences → Time zone**. The Notifications tab shows the current time in that zone.
 
@@ -130,11 +135,6 @@ Send times and "today" follow your own time zone: it is taken from your browser 
 | `DATABASE_URL` | no | SQLite URL (default: `sqlite:///./olibilo.db`; the Docker image uses `/data/olibilo.db` on the `app_data` volume) |
 | `NEXT_PUBLIC_API_URL` | yes | Backend URL as seen by the browser. **Baked in at frontend build time**, not read at container startup — only takes effect when building the frontend yourself (`docker compose up --build`, see [Getting started](#getting-started)). The pre-built images used in [Quick start without cloning](#quick-start-without-cloning) always ship with this set to `http://localhost:8010`, since it's baked in once at release time before any deployment's real domain is known |
 | `NEXT_PUBLIC_SESSION_HEARTBEAT_SECONDS` | no | Seconds between session-expiry checks on an idle open tab (default: 180). Build-time, like `NEXT_PUBLIC_API_URL` |
-| `SMTP_HOST` | no | SMTP server for email reminders |
-| `SMTP_PORT` | no | SMTP port (default: 587) |
-| `SMTP_USER` | no | SMTP login |
-| `SMTP_PASSWORD` | no | SMTP password |
-| `REMINDER_FROM` | no | From address for reminder emails |
 | `APP_BASE_URL` | no | Public URL of the frontend — used in password reset links (default: `http://localhost:3010`) |
 | `PASSWORD_RESET_TOKEN_EXPIRE_MINUTES` | no | How long a reset token is valid in minutes (default: 60; set to 0 for no expiry) |
 | `DEFAULT_TIMEZONE` | no (default: `UTC`) | IANA time zone (e.g. `Europe/Warsaw`) for accounts whose browser doesn't report one. **Set it before upgrading to the version that introduced per-user time zones:** the migration gives it to every existing account and converts their reminder send times (until then in UTC) so nothing is sent at a different moment. Changing it afterwards converts nothing |
@@ -169,6 +169,9 @@ cd backend && uv run uvicorn app.main:app --reload
 # Lint
 cd frontend && npm run lint
 
+# Build the macOS app and .dmg into build/desktop/
+uv run --project backend python scripts/build_desktop.py
+
 # Backend tests
 cd backend && uv run pytest tests/ -v
 
@@ -190,6 +193,20 @@ uv run --project backend --with playwright python scripts/screenshots.py
 - **iOS Safari:** Share (⎋) → Add to Home Screen
 
 Requires HTTPS in production. Localhost works as an exception in most browsers.
+
+
+## 🍎 macOS app
+
+No Docker needed. Requires a Mac with Apple Silicon (M1 or newer) and macOS 14 or newer.
+
+1. Download `Olibilo-<version>-macos-arm64.dmg` from [Releases](https://github.com/marwin87/olibilo/releases) and drag Olibilo to Applications.
+2. The app is not signed: on first launch open **System Settings → Privacy & Security** and click **Open Anyway**.
+3. Set up e-mail in **Settings → Notifications → Mail server** (each account its own). The password is kept in the Keychain; after an update macOS may ask again — allow it.
+4. Before updating, quit the app (Cmd+Q).
+
+- Reminders are sent only while the computer is on and Olibilo is running. Closing the window keeps it running; it also starts when you log in (**Settings → Preferences**).
+- Your data is in `~/Library/Application Support/Olibilo`, and stays there when you update or delete the app.
+- Moving from Docker: download a backup there, then **Settings → Backup → Restore** in the app. A backup carries the mail server without its password: type the password again. With e-mail on in both, every reminder arrives twice.
 
 
 ## 💾 Export & backup

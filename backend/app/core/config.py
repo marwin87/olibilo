@@ -1,6 +1,6 @@
 import warnings
 
-from pydantic import SecretStr, field_validator
+from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 from app.core.tz import is_valid_tz
@@ -17,6 +17,9 @@ class Settings(BaseSettings):
     # deployments — see .env.example.
     environment: str = "development"
 
+    # Set by the desktop launcher: http on loopback, single machine.
+    desktop_mode: bool = False
+
     # Baked in at image build (same value as the frontend footer); shown in notification footers.
     app_version: str = "dev"
 
@@ -28,14 +31,6 @@ class Settings(BaseSettings):
 
     # CORS — JSON array in env var, e.g. ALLOWED_ORIGINS=["https://app.example.com"]
     allowed_origins: list[str] = ["http://localhost:3010", "http://localhost:3000"]
-
-    # SMTP (optional)
-    smtp_host: str | None = None
-    smtp_port: int = 587
-    smtp_user: str | None = None
-    smtp_password: SecretStr | None = None
-    smtp_use_tls: bool = True
-    reminder_from: str | None = None
 
     # Email domain blocklist — addresses whose domain matches are silently skipped
     # by the reminder/summary scheduler. Set via EMAIL_BLOCKED_DOMAINS as a JSON
@@ -81,6 +76,10 @@ class Settings(BaseSettings):
                 "(e.g. UTC or Europe/Warsaw)."
             )
         return v
+
+    @property
+    def cookie_secure(self) -> bool:
+        return self.environment != "development" and not self.desktop_mode
 
     @property
     def docs_enabled(self) -> bool:

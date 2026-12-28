@@ -17,6 +17,7 @@ _ALL = [
     "export",
     "pdf",
     "share",
+    "mail",
 ]
 _KEYS = {
     "bills": {"bill_templates", "payment_instances"},
@@ -28,6 +29,7 @@ _KEYS = {
     "export": {"preferences"},
     "pdf": {"preferences"},
     "share": {"preferences"},
+    "mail": set(),  # absent until a mail server is set up (tests/test_mail.py)
 }
 _ALL_KEYS = set().union(*_KEYS.values())
 _META = {"schema_version", "exported_by", "exported_at"}

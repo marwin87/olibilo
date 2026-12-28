@@ -1,5 +1,6 @@
 "use client";
 
+import { accountKey } from "@/lib/account-key";
 import { btnPrimaryClass } from "@/components/ui/formButtonClasses";
 import { getCached, setCached } from "@/lib/page-cache";
 import { useEffect, useState } from "react";
@@ -182,7 +183,7 @@ function PaymentsPageInner() {
   const [calendarOpen, setCalendarOpen] = useState(() => {
     if (typeof window === "undefined") return true;
     try {
-      const raw = localStorage.getItem("payments-calendar-open");
+      const raw = localStorage.getItem(accountKey("payments-calendar-open"));
       return raw === null ? true : raw === "1";
     } catch {
       return true;
@@ -193,7 +194,7 @@ function PaymentsPageInner() {
     setCalendarOpen((prev) => {
       const next = !prev;
       try {
-        localStorage.setItem("payments-calendar-open", next ? "1" : "0");
+        localStorage.setItem(accountKey("payments-calendar-open"), next ? "1" : "0");
       } catch {
         // ignore storage errors (e.g. private browsing quota)
       }
@@ -265,8 +266,8 @@ function PaymentsPageInner() {
         setPdfEnabled(profile.pdf_enabled);
         if (!profile.share_enabled) return;
         setShareEmails(profile.share_emails);
-        return apiFetch<{ configured: boolean }>("/auth/smtp-status").then((d) => {
-          if (!cancelled) setShareAvailable(d?.configured ?? false);
+        return apiFetch<{ host: string }>("/auth/smtp").then((d) => {
+          if (!cancelled) setShareAvailable(Boolean(d?.host));
         });
       })
       .catch(() => {});

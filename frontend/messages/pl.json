@@ -34,7 +34,7 @@
         "forgotPasswordSubtitle": "Podaj adres e-mail, a my wyślemy Ci link do resetowania hasła.",
         "sendResetLink": "Wyślij link resetujący",
         "sendingResetLink": "Wysyłanie…",
-        "resetLinkSent": "Jeśli ten adres e-mail jest zarejestrowany, otrzymasz link do resetowania hasła.",
+        "resetLinkSent": "Jeśli to konto ma ustawiony serwer poczty, wkrótce dostaniesz link do zmiany hasła.",
         "resetPasswordTitle": "Ustaw nowe hasło",
         "resetPasswordSubtitle": "Wprowadź i potwierdź nowe hasło.",
         "newPasswordLabel": "Nowe hasło",
@@ -47,7 +47,7 @@
         "forgotPasswordFailed": "Coś poszło nie tak. Spróbuj ponownie."
     },
     "Common": {
-        "smtpNotConfigured": "E-mail nie jest skonfigurowany. Sprawdź konfigurację SMTP.",
+        "smtpNotConfigured": "Ustaw swój serwer poczty w Ustawieniach → Powiadomienia.",
         "showPassword": "Pokaż hasło",
         "hidePassword": "Ukryj hasło"
     },
@@ -357,7 +357,8 @@
             "currency": "Waluta i format liczb",
             "export": "Ustawienia eksportu do Excela",
             "pdf": "Ustawienia eksportu do PDF",
-            "share": "Ustawienie udostępniania e-mailem"
+            "share": "Ustawienie udostępniania e-mailem",
+            "mail": "Serwer poczty (bez hasła)"
         }
     },
     "SnapshotRecoverySection": {
@@ -517,7 +518,9 @@
             "enable": "Włącz powiadomienia",
             "toggle": "Włącz powiadomienia przeglądarki",
             "osHint": "Brak powiadomień? Sprawdź ustawienia powiadomień systemu (macOS: Ustawienia systemowe → Powiadomienia).",
-            "blockedWarning": "Powiadomienia przeglądarki są zablokowane. Włącz je w ustawieniach przeglądarki lub systemu operacyjnego."
+            "blockedWarning": "Powiadomienia przeglądarki są zablokowane. Włącz je w ustawieniach przeglądarki lub systemu operacyjnego.",
+            "desktopTitle": "Powiadomienia systemowe",
+            "desktopToggle": "Pokazuj powiadomienia systemowe"
         },
         "telegramNotifications": {
             "title": "Powiadomienia Telegram",
@@ -605,7 +608,30 @@
             "remove": "Usuń {email}"
         },
         "categoryDeleted": "Kategoria usunięta",
-        "categoryInUseArchived": "Kategoria jest używana przez rachunki, więc została zarchiwizowana"
+        "categoryInUseArchived": "Kategoria jest używana przez rachunki, więc została zarchiwizowana",
+        "smtp": {
+            "title": "Serwer poczty",
+            "description": "Konto, z którego Olibilo wysyła przypomnienia e-mail.",
+            "host": "Adres serwera",
+            "port": "Port",
+            "user": "Login",
+            "password": "Hasło",
+            "passwordSaved": "Zapisane. Wpisz, aby zmienić",
+            "from_addr": "Adres nadawcy (opcjonalnie)",
+            "useTls": "Szyfrowane połączenie (STARTTLS)",
+            "sendTest": "Wyślij test",
+            "testSent": "Testowy e-mail wysłany",
+            "testFailed": "Nie udało się wysłać testu. Sprawdź adres, login i hasło.",
+            "saveFailed": "Nie udało się zapisać. Magazyn haseł systemu może być zablokowany.",
+            "loadFailed": "Nie udało się wczytać ustawień poczty.",
+            "passwordRequired": "Dane serwera się zmieniły. Wpisz hasło ponownie.",
+            "badPort": "Na tym serwerze użyj portu 25, 465, 587 lub 2525."
+        },
+        "autostart": {
+            "title": "Uruchamiaj z komputerem",
+            "description": "Przypomnienia wychodzą tylko, gdy Olibilo działa.",
+            "toggle": "Uruchamiaj Olibilo po zalogowaniu"
+        }
     },
     "Categories": {
         "housing": "Mieszkanie",
@@ -843,13 +869,14 @@
                 "q": "Jak włączyć przypomnienia?",
                 "s1": "Wejdź w <b>{settings}</b> → <b>{tabNotifications}</b>.",
                 "s2": "Włącz przypomnienia e-mail, w przeglądarce albo na Telegramie i wybierz, kiedy mają przychodzić.",
-                "s3": "E-mail i Telegram wymagają krótkiej konfiguracji. Strona podpowie, co uzupełnić."
+                "s3": "E-mail wymaga wcześniej uzupełnienia sekcji <b>{mailServer}</b>, a Telegram własnej krótkiej konfiguracji."
             },
             "backup": {
                 "q": "Jak zrobić kopię zapasową?",
                 "s1": "Wejdź w <b>{settings}</b> → <b>{tabBackup}</b>.",
                 "s2": "Naciśnij <b>{backup}</b>, wybierz, co dołączyć, i pobierz plik.",
-                "s3": "Trzymaj plik w bezpiecznym miejscu."
+                "s3": "Trzymaj plik w bezpiecznym miejscu.",
+                "s4": "Serwer poczty trafia do pliku bez hasła: po przywróceniu na innym koncie lub komputerze wpisz je ponownie."
             },
             "restore": {
                 "q": "Jak przywrócić dane z kopii zapasowej?",
@@ -879,6 +906,24 @@
                 "q": "Jak dodać aplikację na telefon?",
                 "s1": "Otwórz aplikację w przeglądarce telefonu.",
                 "s2": "W menu przeglądarki wybierz „Dodaj do ekranu głównego” (na iPhonie: Udostępnij → „Do ekranu początkowego”)."
+            },
+            "remindersDesktop": {
+                "q": "Jak włączyć przypomnienia?",
+                "s1": "Wejdź w <b>{settings}</b> → <b>{tabNotifications}</b>.",
+                "s2": "Włącz przypomnienia e-mail, systemowe albo na Telegramie i wybierz, kiedy mają przychodzić.",
+                "s3": "E-mail wymaga wcześniej uzupełnienia sekcji <b>{mailServer}</b>, a Telegram własnej krótkiej konfiguracji."
+            },
+            "mailServer": {
+                "q": "Jak ustawić e-mail?",
+                "s1": "Otwórz <b>{settings}</b> → <b>{tabNotifications}</b> → <b>{mailServer}</b> i wpisz serwer, login i hasło.",
+                "s2": "Gmail i podobne usługi wymagają „hasła aplikacji”, tworzonego w ustawieniach bezpieczeństwa konta pocztowego.",
+                "s3": "Zapisz, a potem naciśnij <b>{sendTest}</b>.",
+                "s4": "Każde konto ma własny serwer poczty. Bez niego nie dostaniesz żadnych e-maili, także z resetem hasła."
+            },
+            "keepRunning": {
+                "q": "Dlaczego nie przyszło przypomnienie?",
+                "s1": "Przypomnienia wychodzą tylko, gdy komputer jest włączony, a Olibilo działa. Zamknięcie okna go nie wyłącza.",
+                "s2": "Jeśli komputer był wyłączony przez cały dzień, przypomnienia z tego dnia nie są wysyłane później."
             }
         },
         "searchPlaceholder": "Szukaj w pomocy…",

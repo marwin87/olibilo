@@ -7,6 +7,7 @@ Docker builds mount the same folder at /app/i18n (see docker-compose `additional
 import json
 from functools import lru_cache
 from pathlib import Path
+from typing import Any
 
 _ROOT = Path(__file__).resolve().parents[2]  # backend/ (or /app in the container)
 I18N_DIR = next(
@@ -18,8 +19,8 @@ LOCALES: tuple[str, ...] = tuple(
 )
 DEFAULT_LOCALE = "en"
 
-# Single source of truth for the app name: messages/brand.json (also read by the frontend).
-BRAND: dict[str, str] = json.loads((I18N_DIR / "brand.json").read_text("utf-8"))
+# Single source of truth for the app name and copyright: messages/brand.json (also read by the frontend).
+BRAND: dict[str, Any] = json.loads((I18N_DIR / "brand.json").read_text("utf-8"))
 
 
 @lru_cache

@@ -34,7 +34,7 @@
         "forgotPasswordSubtitle": "Introduce tu correo electrónico y te enviaremos un enlace de restablecimiento.",
         "sendResetLink": "Enviar enlace de restablecimiento",
         "sendingResetLink": "Enviando…",
-        "resetLinkSent": "Si ese correo está registrado, recibirás un enlace de restablecimiento en breve.",
+        "resetLinkSent": "Si esa cuenta tiene un servidor de correo configurado, pronto recibirás un enlace.",
         "resetPasswordTitle": "Establece una nueva contraseña",
         "resetPasswordSubtitle": "Introduce y confirma tu nueva contraseña.",
         "newPasswordLabel": "Nueva contraseña",
@@ -47,7 +47,7 @@
         "forgotPasswordFailed": "Algo salió mal. Inténtalo de nuevo."
     },
     "Common": {
-        "smtpNotConfigured": "El correo electrónico no está configurado. Revisa la configuración SMTP.",
+        "smtpNotConfigured": "Configura tu servidor de correo en Ajustes → Notificaciones.",
         "showPassword": "Mostrar contraseña",
         "hidePassword": "Ocultar contraseña"
     },
@@ -357,7 +357,8 @@
             "currency": "Moneda y formato numérico",
             "export": "Ajustes de exportación a Excel",
             "pdf": "Ajustes de exportación a PDF",
-            "share": "Ajuste de compartir por correo"
+            "share": "Ajuste de compartir por correo",
+            "mail": "Servidor de correo (sin contraseña)"
         }
     },
     "SnapshotRecoverySection": {
@@ -517,7 +518,9 @@
             "enable": "Activar notificaciones",
             "toggle": "Activar notificaciones del navegador",
             "osHint": "¿No aparecen las notificaciones? Comprobar la configuración de notificaciones del sistema (macOS: Ajustes del sistema → Notificaciones).",
-            "blockedWarning": "Las notificaciones del navegador están bloqueadas. Activarlas en la configuración del navegador o del sistema operativo."
+            "blockedWarning": "Las notificaciones del navegador están bloqueadas. Activarlas en la configuración del navegador o del sistema operativo.",
+            "desktopTitle": "Notificaciones del sistema",
+            "desktopToggle": "Mostrar notificaciones del sistema"
         },
         "telegramNotifications": {
             "title": "Notificaciones de Telegram",
@@ -605,7 +608,30 @@
             "remove": "Quitar {email}"
         },
         "categoryDeleted": "Categoría eliminada",
-        "categoryInUseArchived": "La categoría se usa en facturas, así que se archivó en su lugar"
+        "categoryInUseArchived": "La categoría se usa en facturas, así que se archivó en su lugar",
+        "smtp": {
+            "title": "Servidor de correo",
+            "description": "La cuenta desde la que Olibilo envía tus recordatorios por correo.",
+            "host": "Dirección del servidor",
+            "port": "Puerto",
+            "user": "Usuario",
+            "password": "Contraseña",
+            "passwordSaved": "Guardada. Escribe para cambiarla",
+            "from_addr": "Dirección del remitente (opcional)",
+            "useTls": "Conexión cifrada (STARTTLS)",
+            "sendTest": "Enviar prueba",
+            "testSent": "Correo de prueba enviado",
+            "testFailed": "No se pudo enviar el correo de prueba. Revisa la dirección, el usuario y la contraseña.",
+            "saveFailed": "No se pudo guardar. Puede que el almacén de contraseñas del sistema esté bloqueado.",
+            "loadFailed": "No se pudo cargar la configuración del correo.",
+            "passwordRequired": "Los datos del servidor han cambiado. Escribe la contraseña de nuevo.",
+            "badPort": "En este servidor usa el puerto 25, 465, 587 o 2525."
+        },
+        "autostart": {
+            "title": "Iniciar con el ordenador",
+            "description": "Los recordatorios solo se envían mientras Olibilo está en marcha.",
+            "toggle": "Iniciar Olibilo al iniciar sesión"
+        }
     },
     "Categories": {
         "housing": "Vivienda",
@@ -843,13 +869,14 @@
                 "q": "¿Cómo se reciben recordatorios?",
                 "s1": "Abre <b>{settings}</b> → <b>{tabNotifications}</b>.",
                 "s2": "Activar los recordatorios por correo, navegador o Telegram y elegir cuándo deben llegar.",
-                "s3": "El correo y Telegram necesitan una configuración corta. La página indica qué rellenar."
+                "s3": "Para el correo hay que rellenar antes <b>{mailServer}</b>; Telegram tiene su propia configuración breve."
             },
             "backup": {
                 "q": "¿Cómo se hace una copia de seguridad?",
                 "s1": "Abre <b>{settings}</b> → <b>{tabBackup}</b>.",
                 "s2": "Pulsa <b>{backup}</b>, elige qué incluir y descarga el archivo.",
-                "s3": "Guarda el archivo en un lugar seguro."
+                "s3": "Guarda el archivo en un lugar seguro.",
+                "s4": "El servidor de correo se guarda sin contraseña: al restaurar en otra cuenta u ordenador, vuelve a escribirla."
             },
             "restore": {
                 "q": "¿Cómo se recuperan los datos desde una copia?",
@@ -879,6 +906,24 @@
                 "q": "¿Cómo se pone la app en el móvil?",
                 "s1": "Abre la app en el navegador del móvil.",
                 "s2": "En el menú del navegador elige “Añadir a pantalla de inicio” (en iPhone: Compartir → “Añadir a pantalla de inicio”)."
+            },
+            "remindersDesktop": {
+                "q": "¿Cómo se activan los recordatorios?",
+                "s1": "Abre <b>{settings}</b> → <b>{tabNotifications}</b>.",
+                "s2": "Activa los recordatorios por correo, del sistema o por Telegram y elige cuándo deben llegar.",
+                "s3": "Para el correo hay que rellenar antes <b>{mailServer}</b>; Telegram tiene su propia configuración breve."
+            },
+            "mailServer": {
+                "q": "¿Cómo se configura el correo?",
+                "s1": "Abre <b>{settings}</b> → <b>{tabNotifications}</b> → <b>{mailServer}</b> e introduce el servidor, el usuario y la contraseña.",
+                "s2": "Gmail y servicios similares exigen una «contraseña de aplicación», creada en los ajustes de seguridad de la cuenta de correo.",
+                "s3": "Guarda y pulsa <b>{sendTest}</b>.",
+                "s4": "Cada cuenta tiene su propio servidor de correo. Sin él no recibirás correos, ni siquiera para restablecer la contraseña."
+            },
+            "keepRunning": {
+                "q": "¿Por qué no llegó el recordatorio?",
+                "s1": "Los recordatorios solo se envían con el ordenador encendido y Olibilo en marcha. Cerrar la ventana no lo detiene.",
+                "s2": "Si el ordenador estuvo apagado un día entero, los recordatorios de ese día no se envían después."
             }
         },
         "searchPlaceholder": "Buscar en la ayuda…",

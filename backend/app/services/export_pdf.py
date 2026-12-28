@@ -29,7 +29,12 @@ class _ReportPDF(FPDF):
         self.set_y(-10)
         self.set_font("DejaVu", "", 7)
         self.set_text_color(120, 120, 120)
-        self.cell(0, 5, f"{footer_text()} · {self.footer_date.isoformat()}", align="L")
+        self.cell(
+            0,
+            5,
+            f"{footer_text(self.footer_date)} · {self.footer_date.isoformat()}",
+            align="L",
+        )
         self.set_x(self.l_margin)
         self.cell(0, 5, f"{self.page_no()} / {{nb}}", align="R")
         self.set_text_color(0, 0, 0)
