@@ -199,7 +199,7 @@ Requires HTTPS in production. Localhost works as an exception in most browsers.
 
 No Docker needed. Requires a Mac with Apple Silicon (M1 or newer) and macOS 14 or newer.
 
-1. Download `Olibilo-<version>-macos-arm64.dmg` from [Releases](https://github.com/marwin87/olibilo/releases) and drag Olibilo to Applications.
+1. [**Download Olibilo for macOS**](https://github.com/marwin87/olibilo/releases/latest/download/Olibilo-macos-arm64.dmg) and drag Olibilo to Applications. Older versions are under [Releases](https://github.com/marwin87/olibilo/releases).
 2. The app is not signed: on first launch open **System Settings → Privacy & Security** and click **Open Anyway**.
 3. Set up e-mail in **Settings → Notifications → Mail server** (each account its own). The password is kept in the Keychain; after an update macOS may ask again — allow it.
 4. Before updating, quit the app (Cmd+Q).

@@ -1,13 +1,9 @@
 name: Desktop
 
+# Called by ci.yml (push to main) and release.yml, so each event is a single run.
+# The token permissions and github.event_name come from the caller.
 on:
-  push:
-    branches: [ main ]
-  release:
-    types: [published]
-
-permissions:
-  contents: write
+  workflow_call:
 
 jobs:
   build:
@@ -61,4 +57,7 @@ jobs:
         if: github.event_name == 'release'
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release upload "$GITHUB_REF_NAME" build/desktop/*.dmg --clobber
+        # The second, unversioned copy keeps releases/latest/download/… a permanent link (README).
+        run: |
+          cp build/desktop/*.dmg "$RUNNER_TEMP/Olibilo-macos-arm64.dmg"
+          gh release upload "$GITHUB_REF_NAME" build/desktop/*.dmg "$RUNNER_TEMP/Olibilo-macos-arm64.dmg" --clobber
