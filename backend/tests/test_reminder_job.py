@@ -49,6 +49,7 @@ def _make_user(
         notify_on_day=notify_on_day,
         notify_1_day_after=notify_1_day_after,
         reminder_send_minute=reminder_send_minute,
+        smtp_host="smtp.test",
     )
     db.add(user)
     db.flush()
@@ -94,11 +95,6 @@ def _make_instance(db, bill_id: int, due_date: date, **kwargs) -> PaymentInstanc
 
 
 def _smtp_settings(mock_settings):
-    mock_settings.smtp_host = "smtp.test"
-    mock_settings.smtp_port = 587
-    mock_settings.smtp_user = None
-    mock_settings.smtp_password = None
-    mock_settings.reminder_from = "r@test.com"
     mock_settings.email_blocked_domains = []
 
 

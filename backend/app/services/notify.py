@@ -1,7 +1,7 @@
 import base64
 import hashlib
 import logging
-from datetime import datetime
+from datetime import date, datetime
 from typing import Protocol
 from urllib.parse import quote
 
@@ -27,7 +27,8 @@ def smtp_url(
     to_addr: str,
 ) -> str:
     auth = f"{quote(user, safe='')}:{quote(password or '', safe='')}@" if user else ""
-    mode = "starttls" if use_tls else "insecure"
+    # 465 is TLS from the first byte; STARTTLS there just hangs.
+    mode = ("ssl" if port == 465 else "starttls") if use_tls else "insecure"
     return (
         f"mailto://{auth}{host}:{port}"
         f"?mode={mode}&from={quote(from_addr, safe='')}&to={quote(to_addr, safe='')}"
@@ -72,9 +73,13 @@ def telegram_url(user: _TelegramUser) -> str | None:
     return f"tgram://{token}/{user.telegram_chat_id}"
 
 
-def footer_text() -> str:
-    """Single source for the app footer line (notifications and exports)."""
-    return f"© {datetime.now().year} {BRAND["name"]} · {settings.app_version}"
+def footer_text(today: date | None = None) -> str:
+    """The app footer line, on notifications and exports. Same wording as the
+    frontend's (lib/copyright.ts): "© 2026" in the first year, "© 2026–2027" later.
+    Exports pass the user's date; notifications use the server's."""
+    first, year = BRAND["firstYear"], (today or datetime.now()).year
+    span = f"{first}–{year}" if year > first else str(first)
+    return f"© {span} {BRAND['holder']} · {BRAND['name']} · {settings.app_version}"
 
 
 def send(url: str, title: str, body: str, *, html: bool = False) -> None:

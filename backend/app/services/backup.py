@@ -19,6 +19,7 @@ from app.models.restore_snapshot import RestoreSnapshot
 from app.models.user import User
 from app.schemas.bill import BackupChannelSchedule, BackupPayload
 from app.services.categories import seed_default_categories
+from app.services.mail import apply_server, port_allowed
 from app.services.reminder_job import EMAIL, TELEGRAM, Channel
 
 Section = Literal[
@@ -31,6 +32,7 @@ Section = Literal[
     "export",
     "pdf",
     "share",
+    "mail",
 ]
 ALL_SECTIONS: tuple[Section, ...] = (
     "bills",
@@ -42,6 +44,7 @@ ALL_SECTIONS: tuple[Section, ...] = (
     "export",
     "pdf",
     "share",
+    "mail",
 )
 
 
@@ -159,6 +162,15 @@ def _build_backup_arrays(
     if prefs:
         out["preferences"] = prefs
 
+    if "mail" in sections:  # host "" here lets an undo restore "no mail server"
+        out["mail"] = {
+            "host": user.smtp_host or "",
+            "port": user.smtp_port,
+            "user": user.smtp_user or "",
+            "use_tls": user.smtp_use_tls,
+            "from_addr": user.smtp_from or "",
+        }
+
     if "categories" in sections:
         categories = db.query(Category).filter(Category.user_id == user_id).all()
         out["categories"] = [
@@ -260,10 +272,14 @@ def _merge_categories(db: Session, user_id: int, backup: BackupPayload) -> None:
     db.flush()
 
 
-def _apply_backup(db: Session, user_id: int, backup: BackupPayload) -> tuple[int, int]:
+def _apply_backup(
+    db: Session, user_id: int, backup: BackupPayload
+) -> tuple[int, int, str | None]:
     """Apply whatever sections the backup contains; absent sections leave the
     user's current data untouched. Bills/payments are destructively replaced when
-    present. Shared by /restore and /restore-snapshot."""
+    present. Shared by /restore and /restore-snapshot.
+    The last value is a mail password that no longer applies: forget() it after commit.
+    """
     templates_in = backup.bill_templates
     if templates_in is None:
         if backup.categories:
@@ -414,7 +430,15 @@ def _apply_backup(db: Session, user_id: int, backup: BackupPayload) -> tuple[int
                     detail="The active language must be one of the enabled languages",
                 )
 
-    return len(templates_in or []), len(backup.payment_instances or [])
+    dropped = None
+    if server := backup.mail:
+        if not port_allowed(server.host, server.port):
+            raise HTTPException(422, "Use a mail port: 25, 465, 587 or 2525")
+        user = db.get(User, user_id)
+        assert user is not None
+        dropped = apply_server(user, server)
+
+    return len(templates_in or []), len(backup.payment_instances or []), dropped
 
 
 def _active_snapshot(db: Session, user_id: int) -> RestoreSnapshot | None:

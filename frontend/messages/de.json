@@ -34,7 +34,7 @@
         "forgotPasswordSubtitle": "Geben Sie Ihre E-Mail-Adresse ein und wir senden Ihnen einen Reset-Link.",
         "sendResetLink": "Reset-Link senden",
         "sendingResetLink": "Senden…",
-        "resetLinkSent": "Falls diese E-Mail-Adresse registriert ist, erhalten Sie in Kürze einen Reset-Link.",
+        "resetLinkSent": "Falls für dieses Konto ein Mailserver eingerichtet ist, erhältst du in Kürze einen Link.",
         "resetPasswordTitle": "Neues Passwort festlegen",
         "resetPasswordSubtitle": "Geben Sie Ihr neues Passwort ein und bestätigen Sie es.",
         "newPasswordLabel": "Neues Passwort",
@@ -47,7 +47,7 @@
         "forgotPasswordFailed": "Etwas ist schiefgelaufen. Bitte versuchen Sie es erneut."
     },
     "Common": {
-        "smtpNotConfigured": "E-Mail ist nicht konfiguriert. Die SMTP-Konfiguration muss geprüft werden.",
+        "smtpNotConfigured": "Richte deinen Mailserver unter Einstellungen → Benachrichtigungen ein.",
         "showPassword": "Passwort anzeigen",
         "hidePassword": "Passwort verbergen"
     },
@@ -357,7 +357,8 @@
             "currency": "Währung & Zahlenformat",
             "export": "Einstellungen für Excel-Export",
             "pdf": "Einstellungen für PDF-Export",
-            "share": "Einstellung für Teilen per E-Mail"
+            "share": "Einstellung für Teilen per E-Mail",
+            "mail": "Mailserver (ohne Passwort)"
         }
     },
     "SnapshotRecoverySection": {
@@ -517,7 +518,9 @@
             "enable": "Benachrichtigungen aktivieren",
             "toggle": "Browser-Benachrichtigungen aktivieren",
             "osHint": "Keine Benachrichtigungen sichtbar? Die Systembenachrichtigungseinstellungen prüfen (macOS: Systemeinstellungen → Mitteilungen).",
-            "blockedWarning": "Browser-Benachrichtigungen sind blockiert. In den Browser- oder Betriebssystemeinstellungen aktivieren."
+            "blockedWarning": "Browser-Benachrichtigungen sind blockiert. In den Browser- oder Betriebssystemeinstellungen aktivieren.",
+            "desktopTitle": "Systembenachrichtigungen",
+            "desktopToggle": "Systembenachrichtigungen anzeigen"
         },
         "telegramNotifications": {
             "title": "Telegram-Benachrichtigungen",
@@ -605,7 +608,30 @@
             "remove": "{email} entfernen"
         },
         "categoryDeleted": "Kategorie gelöscht",
-        "categoryInUseArchived": "Kategorie wird von Rechnungen verwendet und wurde stattdessen archiviert"
+        "categoryInUseArchived": "Kategorie wird von Rechnungen verwendet und wurde stattdessen archiviert",
+        "smtp": {
+            "title": "Mailserver",
+            "description": "Das Konto, von dem Olibilo deine E-Mail-Erinnerungen sendet.",
+            "host": "Serveradresse",
+            "port": "Port",
+            "user": "Anmeldename",
+            "password": "Passwort",
+            "passwordSaved": "Gespeichert. Zum Ersetzen tippen",
+            "from_addr": "Absenderadresse (optional)",
+            "useTls": "Verschlüsselte Verbindung (STARTTLS)",
+            "sendTest": "Test senden",
+            "testSent": "Test-E-Mail gesendet",
+            "testFailed": "Die Test-E-Mail konnte nicht gesendet werden. Prüfe Adresse, Anmeldename und Passwort.",
+            "saveFailed": "Speichern nicht möglich. Der Passwortspeicher des Systems ist eventuell gesperrt.",
+            "loadFailed": "Die Mail-Einstellungen konnten nicht geladen werden.",
+            "passwordRequired": "Die Serverdaten haben sich geändert. Gib das Passwort erneut ein.",
+            "badPort": "Auf diesem Server sind nur die Ports 25, 465, 587 oder 2525 möglich."
+        },
+        "autostart": {
+            "title": "Mit dem Computer starten",
+            "description": "Erinnerungen werden nur gesendet, während Olibilo läuft.",
+            "toggle": "Olibilo beim Anmelden starten"
+        }
     },
     "Categories": {
         "housing": "Wohnen",
@@ -843,13 +869,14 @@
                 "q": "Wie werden Erinnerungen eingeschaltet?",
                 "s1": "Öffne <b>{settings}</b> → <b>{tabNotifications}</b>.",
                 "s2": "Schalte Erinnerungen per E-Mail, Browser oder Telegram ein und wähle, wann sie kommen sollen.",
-                "s3": "E-Mail und Telegram brauchen zuerst eine kurze Einrichtung. Die Seite zeigt, was auszufüllen ist."
+                "s3": "Für E-Mail muss zuerst <b>{mailServer}</b> ausgefüllt sein, Telegram braucht eine eigene kurze Einrichtung."
             },
             "backup": {
                 "q": "Wie wird eine Sicherung erstellt?",
                 "s1": "Öffne <b>{settings}</b> → <b>{tabBackup}</b>.",
                 "s2": "Tippe auf <b>{backup}</b>, wähle, was dabei sein soll, und lade die Datei herunter.",
-                "s3": "Bewahre die Datei sicher auf."
+                "s3": "Bewahre die Datei sicher auf.",
+                "s4": "Der Mailserver wird ohne Passwort gesichert: Gib es nach dem Wiederherstellen in einem anderen Konto oder auf einem anderen Computer erneut ein."
             },
             "restore": {
                 "q": "Wie werden Daten aus einer Sicherung zurückgeholt?",
@@ -879,6 +906,24 @@
                 "q": "Wie kommt die App aufs Handy?",
                 "s1": "Die App im Browser des Handys öffnen.",
                 "s2": "Wähle im Browsermenü „Zum Startbildschirm hinzufügen“ (iPhone: Teilen → „Zum Home-Bildschirm“)."
+            },
+            "remindersDesktop": {
+                "q": "Wie werden Erinnerungen eingeschaltet?",
+                "s1": "Öffne <b>{settings}</b> → <b>{tabNotifications}</b>.",
+                "s2": "Schalte Erinnerungen per E-Mail, System oder Telegram ein und wähle, wann sie kommen sollen.",
+                "s3": "Für E-Mail muss zuerst <b>{mailServer}</b> ausgefüllt sein, Telegram braucht eine eigene kurze Einrichtung."
+            },
+            "mailServer": {
+                "q": "Wie wird E-Mail eingerichtet?",
+                "s1": "Öffne <b>{settings}</b> → <b>{tabNotifications}</b> → <b>{mailServer}</b> und trage Server, Anmeldename und Passwort ein.",
+                "s2": "Gmail und ähnliche Dienste verlangen ein „App-Passwort“, das in den Sicherheitseinstellungen des Mailkontos erstellt wird.",
+                "s3": "Speichere und drücke dann <b>{sendTest}</b>.",
+                "s4": "Jedes Konto hat seinen eigenen Mailserver. Ohne ihn bekommst du keine E-Mails, auch keine zum Zurücksetzen des Passworts."
+            },
+            "keepRunning": {
+                "q": "Warum kam keine Erinnerung?",
+                "s1": "Erinnerungen werden nur gesendet, wenn der Computer an ist und Olibilo läuft. Das Schließen des Fensters beendet es nicht.",
+                "s2": "War der Computer einen ganzen Tag aus, werden die Erinnerungen dieses Tages nicht nachgeholt."
             }
         },
         "searchPlaceholder": "In der Hilfe suchen …",

@@ -28,6 +28,7 @@ from app.services.backup import (
 )
 from app.services.export_pdf import build_pdf
 from app.services.export_xlsx import build_xlsx
+from app.services.mail import forget
 from app.services.notify import decrypt_secret, encrypt_secret
 
 router = APIRouter(prefix="/export", tags=["export"])
@@ -95,6 +96,8 @@ def export_json(
     }
     # Not in _build_backup_arrays: that also feeds the DB-stored restore snapshot,
     # which must never hold the bot token in plaintext.
+    if not payload.get("mail", {}).get("host"):
+        payload.pop("mail", None)  # nothing set up: a restore must not wipe one
     token = (
         decrypt_secret(me.telegram_bot_token)
         if "telegram" in sections and me.telegram_bot_token
@@ -193,7 +196,9 @@ def restore_json(
         )
         db.add(RestoreSnapshot(user_id=me.id, payload=snapshot_payload))
 
-    restored_templates, restored_instances = _apply_backup(db, me.id, backup)
+    restored_templates, restored_instances, old_secret = _apply_backup(
+        db, me.id, backup
+    )
     if backup.telegram:  # absent in older backups: keep the user's current setup
         me.telegram_bot_token = encrypt_secret(backup.telegram.bot_token)
         me.telegram_chat_id = backup.telegram.chat_id
@@ -201,6 +206,7 @@ def restore_json(
     # of it raises, nothing above commits — do not split this into multiple
     # commits, it would break the "abort restore on snapshot failure" guarantee.
     db.commit()
+    forget(old_secret)
 
     return RestoreResultOut(
         restored_templates=restored_templates, restored_instances=restored_instances
@@ -228,9 +234,12 @@ def restore_from_snapshot(
         raise HTTPException(status_code=404, detail="No snapshot to restore")
 
     backup = BackupPayload.model_validate(snapshot.payload)
-    restored_templates, restored_instances = _apply_backup(db, me.id, backup)
+    restored_templates, restored_instances, old_secret = _apply_backup(
+        db, me.id, backup
+    )
     db.delete(snapshot)
     db.commit()
+    forget(old_secret)
 
     return RestoreResultOut(
         restored_templates=restored_templates, restored_instances=restored_instances

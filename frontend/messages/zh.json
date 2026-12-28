@@ -34,7 +34,7 @@
         "forgotPasswordSubtitle": "输入您的邮箱，我们将发送重置链接给您。",
         "sendResetLink": "发送重置链接",
         "sendingResetLink": "正在发送…",
-        "resetLinkSent": "如果该邮箱已注册，您将很快收到重置链接。",
+        "resetLinkSent": "如果该账户已设置邮件服务器，你很快会收到重置链接。",
         "resetPasswordTitle": "设置新密码",
         "resetPasswordSubtitle": "输入并确认您的新密码。",
         "newPasswordLabel": "新密码",
@@ -47,7 +47,7 @@
         "forgotPasswordFailed": "出现问题，请重试。"
     },
     "Common": {
-        "smtpNotConfigured": "邮件功能未配置，请检查 SMTP 设置。",
+        "smtpNotConfigured": "请在“设置 → 通知”中设置你的邮件服务器。",
         "showPassword": "显示密码",
         "hidePassword": "隐藏密码"
     },
@@ -357,7 +357,8 @@
             "currency": "货币和数字格式",
             "export": "Excel 导出设置",
             "pdf": "PDF 导出设置",
-            "share": "邮件分享设置"
+            "share": "邮件分享设置",
+            "mail": "邮件服务器（不含密码）"
         }
     },
     "SnapshotRecoverySection": {
@@ -517,7 +518,9 @@
             "enable": "开启通知",
             "toggle": "开启浏览器通知",
             "osHint": "没有看到通知？请检查操作系统的通知设置（macOS：系统设置 → 通知）。",
-            "blockedWarning": "浏览器通知已被阻止。请在浏览器或操作系统设置中启用。"
+            "blockedWarning": "浏览器通知已被阻止。请在浏览器或操作系统设置中启用。",
+            "desktopTitle": "系统通知",
+            "desktopToggle": "显示系统通知"
         },
         "telegramNotifications": {
             "title": "Telegram 通知",
@@ -605,7 +608,30 @@
             "remove": "移除 {email}"
         },
         "categoryDeleted": "已删除分类",
-        "categoryInUseArchived": "该分类正被账单使用，已改为归档"
+        "categoryInUseArchived": "该分类正被账单使用，已改为归档",
+        "smtp": {
+            "title": "邮件服务器",
+            "description": "Olibilo 用来发送邮件提醒的账户。",
+            "host": "服务器地址",
+            "port": "端口",
+            "user": "用户名",
+            "password": "密码",
+            "passwordSaved": "已保存。输入可替换",
+            "from_addr": "发件人地址（可选）",
+            "useTls": "加密连接（STARTTLS）",
+            "sendTest": "发送测试邮件",
+            "testSent": "测试邮件已发送",
+            "testFailed": "测试邮件发送失败。请检查地址、用户名和密码。",
+            "saveFailed": "保存失败。系统密码存储可能已锁定。",
+            "loadFailed": "无法加载邮件设置。",
+            "passwordRequired": "服务器信息已更改，请重新输入密码。",
+            "badPort": "此服务器只能使用端口 25、465、587 或 2525。"
+        },
+        "autostart": {
+            "title": "随电脑启动",
+            "description": "只有在 Olibilo 运行时才会发送提醒。",
+            "toggle": "登录时启动 Olibilo"
+        }
     },
     "Categories": {
         "housing": "住房",
@@ -843,13 +869,14 @@
                 "q": "怎么收到提醒？",
                 "s1": "打开<b>{settings}</b> → <b>{tabNotifications}</b>。",
                 "s2": "开启邮件、浏览器或 Telegram 提醒，并选择提醒时间。",
-                "s3": "邮件和 Telegram 需要先做简单设置，页面会提示要填什么。"
+                "s3": "邮件提醒需要先填写 <b>{mailServer}</b>，Telegram 也需要简单设置。"
             },
             "backup": {
                 "q": "怎么做备份？",
                 "s1": "打开<b>{settings}</b> → <b>{tabBackup}</b>。",
                 "s2": "点<b>{backup}</b>，选择要包含的内容，然后下载文件。",
-                "s3": "请把文件保存在安全的地方。"
+                "s3": "请把文件保存在安全的地方。",
+                "s4": "邮件服务器备份时不含密码：恢复到其他账户或电脑后，请重新输入密码。"
             },
             "restore": {
                 "q": "怎么从备份恢复数据？",
@@ -879,6 +906,24 @@
                 "q": "怎么把应用放到手机上？",
                 "s1": "在手机浏览器里打开本应用。",
                 "s2": "在浏览器菜单里选择“添加到主屏幕”（iPhone：分享 → “添加到主屏幕”）。"
+            },
+            "remindersDesktop": {
+                "q": "如何开启提醒？",
+                "s1": "打开 <b>{settings}</b> → <b>{tabNotifications}</b>。",
+                "s2": "开启邮件、系统或 Telegram 提醒，并选择提醒时间。",
+                "s3": "邮件提醒需要先填写 <b>{mailServer}</b>，Telegram 也需要简单设置。"
+            },
+            "mailServer": {
+                "q": "如何设置邮件？",
+                "s1": "打开 <b>{settings}</b> → <b>{tabNotifications}</b> → <b>{mailServer}</b>，填写服务器、用户名和密码。",
+                "s2": "Gmail 等服务需要在邮箱安全设置中创建“应用专用密码”。",
+                "s3": "保存后点击 <b>{sendTest}</b>。",
+                "s4": "每个账户都有自己的邮件服务器。未设置时不会向你发送任何邮件，包括密码重置邮件。"
+            },
+            "keepRunning": {
+                "q": "为什么没有收到提醒？",
+                "s1": "只有电脑开机且 Olibilo 正在运行时才会发送提醒。关闭窗口不会退出程序。",
+                "s2": "如果电脑一整天都关着，当天的提醒不会补发。"
             }
         },
         "searchPlaceholder": "搜索帮助…",

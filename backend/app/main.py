@@ -11,8 +11,12 @@ from app.core.config import settings
 from app.core.database import SessionLocal
 from app.core.deps import csrf_token_valid
 from app.core.i18n import BRAND
-from app.routers import auth, bills, categories, export
-from app.services.reminder_job import send_catchup_reminders, send_daily_reminders
+from app.routers import auth, bills, categories, export, mail
+from app.services.reminder_job import (
+    send_catchup_reminders,
+    send_daily_reminders,
+    send_desktop_reminders,
+)
 from app.services.snapshot_cleanup import cleanup_old_snapshots
 
 logging.getLogger("app").setLevel(logging.INFO)
@@ -32,7 +36,7 @@ _CSRF_UNSAFE_METHODS = {"POST", "PUT", "PATCH", "DELETE"}
 async def lifespan(app: FastAPI):
     scheduler = BackgroundScheduler()
     scheduler.add_job(
-        send_daily_reminders,
+        send_desktop_reminders if settings.desktop_mode else send_daily_reminders,
         "cron",
         minute="*",
         args=[SessionLocal],
@@ -87,6 +91,7 @@ app.add_middleware(
 
 
 app.include_router(auth.router)
+app.include_router(mail.router)
 app.include_router(bills.router)
 app.include_router(categories.router)
 app.include_router(export.router)

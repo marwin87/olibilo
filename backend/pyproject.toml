@@ -24,7 +24,14 @@ dependencies = [
 ]
 
 [dependency-groups]
+desktop = [
+    "keyring>=25",
+    "pywebview>=6.2",
+    "pillow>=11",
+    "pyinstaller>=6.22",
+]
 dev = [
+    { include-group = "desktop" },
     "black>=26.5.1",
     "mypy>=2.1.0",
     "pandas-stubs>=2.0",
@@ -41,10 +48,15 @@ dev = [
 addopts = "--cov=app --cov-report=term-missing --cov-fail-under=80"
 
 [tool.coverage.run]
-omit = ["alembic/*", "tests/*"]
+# shell.py is macOS window glue, checked by hand
+omit = ["alembic/*", "tests/*", "app/desktop/shell.py"]
 
 [[tool.mypy.overrides]]
 module = "apscheduler.*"
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = ["webview.*", "AppKit", "Foundation", "objc"]
 ignore_missing_imports = true
 
 [tool.ruff]

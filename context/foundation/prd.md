@@ -1,7 +1,7 @@
 ---
 project: olibilo
 version: 2
-updated: 2026-09-23
+updated: 2026-12-28
 status: active
 created: 2026-06-11
 context_type: greenfield
@@ -220,7 +220,7 @@ household finance manager does not need to check the dashboard proactively.
 - FR-025: Restore is guarded: the confirmation dialog compares current vs. backup data,
   and the server auto-snapshots current data before every restore; the last snapshot can
   be restored from Settings.
-- FR-026: Password reset by emailed one-time link (available when SMTP is configured).
+- FR-026: Password reset by emailed one-time link (available when the account has its own mail server set up; no mail settings are shared between accounts).
 - FR-027: Monthly summary email (paid vs. missed, totals), toggle plus "send now" in Settings.
 - FR-028: User can delete their account with all data (cascade).
 - FR-029: Payments view: calendar of due days, multi-select status/category filters,
@@ -292,8 +292,8 @@ by the household. Each registrant gets a fully isolated data partition.
   (FR-020) — this is a security property, not a SaaS feature. Personal-first, not
   platform-first.
 
-- **No native mobile app.** PWA is the mobile story. No app store distribution, no
-  platform-specific build.
+- **No native mobile app.** PWA is the mobile story. Desktop (macOS) ships as an
+  installable app; no app store distribution.
 
 ## Open Questions
 

@@ -15,6 +15,7 @@ export const BACKUP_SECTIONS = [
   "export",
   "pdf",
   "share",
+  "mail",
 ] as const;
 export type BackupSection = (typeof BACKUP_SECTIONS)[number];
 

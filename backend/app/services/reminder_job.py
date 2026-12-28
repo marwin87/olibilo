@@ -1,5 +1,6 @@
 import calendar
 import logging
+import threading
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from typing import Any
@@ -19,6 +20,7 @@ from app.services.email import (
     send_reminder_telegram,
     send_summary_telegram,
 )
+from app.services.mail import config_for
 from app.services.notify import NotificationError, telegram_url
 
 logger = logging.getLogger(__name__)
@@ -74,7 +76,7 @@ def channel_available(user: User, channel: Channel) -> bool:
     """Can this user receive on the channel at all (server + credentials set up)?"""
     if channel is TELEGRAM:
         return telegram_url(user) is not None
-    return settings.smtp_host is not None and not _is_blocked_domain(user.email)
+    return user.smtp_host is not None and not _is_blocked_domain(user.email)
 
 
 def _is_blocked_domain(email: str) -> bool:
@@ -88,6 +90,13 @@ def _month_label(month: str, lang: str) -> str:
     return t(lang, "Notifications.monthYear").format(
         month=t(lang, f"Notifications.monthLong.{int(m)}"), year=year
     )
+
+
+def _release(db: Session) -> None:
+    """End the transaction before slow network I/O: SQLite has one write lock, and
+    every other request would wait for it. Loaded objects stay usable."""
+    db.expire_on_commit = False
+    db.commit()
 
 
 def send_monthly_summary_for_user(
@@ -149,9 +158,13 @@ def send_monthly_summary_for_user(
             )
 
     month_label = _month_label(month, lang)
+    url = telegram_url(user) if channel is TELEGRAM else None
+    recipient = to_addr or user.email
+    config = config_for(user)
+    user_id = user.id
+    _release(db)
     try:
         if channel is TELEGRAM:
-            url = telegram_url(user)
             assert url is not None
             send_summary_telegram(
                 url=url,
@@ -161,33 +174,24 @@ def send_monthly_summary_for_user(
                 language=lang,
             )
         else:
-            assert settings.smtp_host is not None
+            assert config is not None, "caller must check channel_available"
             send_monthly_summary_email(
-                smtp_host=settings.smtp_host,
-                smtp_port=settings.smtp_port,
-                smtp_user=settings.smtp_user,
-                smtp_password=(
-                    settings.smtp_password.get_secret_value()
-                    if settings.smtp_password
-                    else None
-                ),
-                smtp_use_tls=settings.smtp_use_tls,
-                from_addr=settings.reminder_from or settings.smtp_user or "",
-                to_addr=to_addr or user.email,
+                **config.args(),
+                to_addr=recipient,
                 month_label=month_label,
                 paid_rows=paid_rows,
                 unpaid_rows=unpaid_rows,
                 language=lang,
             )
         logger.info(
-            "Sent %s monthly summary to user %s for %s", channel.name, user.id, month
+            "Sent %s monthly summary to user %s for %s", channel.name, user_id, month
         )
         return True
     except NotificationError as exc:
         logger.error(
             "Failed to send %s monthly summary to user %s for %s: %s",
             channel.name,
-            user.id,
+            user_id,
             month,
             exc,
         )
@@ -293,7 +297,17 @@ def _send_time_reached(send_minute: int, local_minute: int, *, exact: bool) -> b
     return send_minute <= local_minute
 
 
+_jobs_lock = threading.Lock()  # the startup catch-up runs beside the scheduler
+
+
 def _run_jobs(SessionLocal: sessionmaker, now_utc: datetime, *, exact: bool) -> int:
+    with _jobs_lock:
+        return _run_jobs_locked(SessionLocal, now_utc, exact=exact)
+
+
+def _run_jobs_locked(
+    SessionLocal: sessionmaker, now_utc: datetime, *, exact: bool
+) -> int:
     """Shared body of the per-minute job and the startup catch-up, run per channel.
     Everything about "when" is evaluated in each user's own time zone."""
     db: Session = SessionLocal()
@@ -391,25 +405,19 @@ def _send_and_flag(
         language=language,
     )
 
+    url = telegram_url(user) if channel is TELEGRAM else None
+    recipient, user_id, instance_id = user.email, user.id, instance.id
+    config = config_for(user)
+    _release(db)
     try:
         if channel is TELEGRAM:
-            url = telegram_url(user)
             assert url is not None, "caller must check channel_available"
             send_reminder_telegram(url=url, **text)
         else:
-            assert settings.smtp_host is not None, "caller must check channel_available"
+            assert config is not None, "caller must check channel_available"
             send_reminder_email(
-                smtp_host=settings.smtp_host,
-                smtp_port=settings.smtp_port,
-                smtp_user=settings.smtp_user,
-                smtp_password=(
-                    settings.smtp_password.get_secret_value()
-                    if settings.smtp_password
-                    else None
-                ),
-                smtp_use_tls=settings.smtp_use_tls,
-                from_addr=settings.reminder_from or settings.smtp_user or "",
-                to_addr=user.email,
+                **config.args(),
+                to_addr=recipient,
                 **text,
             )
     except NotificationError as exc:
@@ -417,8 +425,8 @@ def _send_and_flag(
             "Failed to send %s %s reminder for user %s, instance %s: %s",
             channel.name,
             kind,
-            user.id,
-            instance.id,
+            user_id,
+            instance_id,
             exc,
         )
         return False
@@ -451,3 +459,14 @@ def _send_and_flag(
         user.id,
     )
     return True
+
+
+def send_desktop_reminders(
+    SessionLocal: sessionmaker, now: datetime | None = None
+) -> None:
+    """Desktop's per-minute job. A sleeping computer misses ticks, so every quarter
+    hour it catches up on everything already due today (sent flags stop repeats)."""
+    if (now or tz._utcnow()).minute % 15 == 0:
+        send_catchup_reminders(SessionLocal)
+    else:
+        send_daily_reminders(SessionLocal)

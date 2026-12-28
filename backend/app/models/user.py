@@ -131,6 +131,26 @@ class User(Base):
     telegram_bot_token: Mapped[str | None] = mapped_column(
         String(512), nullable=True, default=None
     )
+    # This account's own mail server; see app.services.mail. Never shared.
+    smtp_host: Mapped[str | None] = mapped_column(
+        String(255), nullable=True, default=None
+    )
+    smtp_port: Mapped[int] = mapped_column(
+        Integer, nullable=False, default=587, server_default="587"
+    )
+    smtp_user: Mapped[str | None] = mapped_column(
+        String(255), nullable=True, default=None
+    )
+    smtp_from: Mapped[str | None] = mapped_column(
+        String(255), nullable=True, default=None
+    )
+    smtp_use_tls: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, default=True, server_default="true"
+    )
+    # Fernet ciphertext on a server, "vault:<id>" (the Keychain entry) on the desktop.
+    smtp_password: Mapped[str | None] = mapped_column(
+        String(1024), nullable=True, default=None
+    )
     created_at: Mapped[datetime] = mapped_column(
         UTCDateTime, default=lambda: datetime.now(UTC)
     )

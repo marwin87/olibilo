@@ -12,6 +12,7 @@ from app.schemas.auth import (
     validate_export_fields,
 )
 from app.schemas.category import CategoryOut
+from app.schemas.mail import SmtpBase
 
 _PERIOD_RE = r"^\d{4}-(0[1-9]|1[0-2])$"
 
@@ -345,6 +346,8 @@ class BackupPayload(BaseModel):
     categories: list[BackupCategory] = []
     telegram: BackupTelegram | None = None
     notifications: BackupNotifications | None = None
+    # server, login and sender only: the password never leaves the account
+    mail: SmtpBase | None = None
 
 
 class ExportSummaryOut(BaseModel):

@@ -20,7 +20,7 @@ const SECTION_GROUPS: {
 }[] = [
   { tabKey: "data", sections: ["bills"] },
   { tabKey: "preferences", sections: ["currency", "languages"] },
-  { tabKey: "notifications", sections: ["email", "telegram"] },
+  { tabKey: "notifications", sections: ["mail", "email", "telegram"] },
   { tabKey: "categories", sections: ["categories"] },
   { tabKey: "reports", sections: ["export", "pdf", "share"] },
 ];

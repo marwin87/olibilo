@@ -16,7 +16,7 @@ async function enableShare(page: import('@playwright/test').Page) {
 }
 
 test('Share > hidden until opted in, then sends the selected month to the typed address', async ({ page }) => {
-  await page.route('**/auth/smtp-status', (r) => r.fulfill({ json: { configured: true } }));
+  await page.route('**/auth/smtp', (r) => r.fulfill({ json: { host: 'smtp.test' } }));
   let posted: { emails: string[]; month: string } | null = null;
   await page.route('**/auth/share-month', async (r) => {
     posted = r.request().postDataJSON();
@@ -43,7 +43,7 @@ test('Share > hidden until opted in, then sends the selected month to the typed 
 });
 
 test('Share > hidden when SMTP is not configured', async ({ page }) => {
-  await page.route('**/auth/smtp-status', (r) => r.fulfill({ json: { configured: false } }));
+  await page.route('**/auth/smtp', (r) => r.fulfill({ json: { host: '' } }));
   await loginNewUser(page);
   await enableShare(page);
   await page.goto('/dashboard/payments');
@@ -52,7 +52,7 @@ test('Share > hidden when SMTP is not configured', async ({ page }) => {
 });
 
 test('Share > follows the month arrows across a year: same month, new year', async ({ page }) => {
-  await page.route('**/auth/smtp-status', (r) => r.fulfill({ json: { configured: true } }));
+  await page.route('**/auth/smtp', (r) => r.fulfill({ json: { host: 'smtp.test' } }));
   let posted: { month: string } | null = null;
   await page.route('**/auth/share-month', async (r) => {
     posted = r.request().postDataJSON();
@@ -80,7 +80,7 @@ test('Share > follows the month arrows across a year: same month, new year', asy
 });
 
 test('Share > saved addresses are picked by checkbox and combined with a typed one', async ({ page }) => {
-  await page.route('**/auth/smtp-status', (r) => r.fulfill({ json: { configured: true } }));
+  await page.route('**/auth/smtp', (r) => r.fulfill({ json: { host: 'smtp.test' } }));
   let posted: { emails: string[] } | null = null;
   await page.route('**/auth/share-month', async (r) => {
     posted = r.request().postDataJSON();

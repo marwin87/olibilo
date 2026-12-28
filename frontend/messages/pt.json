@@ -34,7 +34,7 @@
         "forgotPasswordSubtitle": "Introduza o seu e-mail e enviaremos uma ligação para repor a palavra-passe.",
         "sendResetLink": "Enviar ligação de reposição",
         "sendingResetLink": "A enviar…",
-        "resetLinkSent": "Se esse e-mail estiver registado, receberá em breve uma ligação de reposição.",
+        "resetLinkSent": "Se essa conta tiver um servidor de e-mail configurado, receberá em breve uma ligação.",
         "resetPasswordTitle": "Definir uma nova palavra-passe",
         "resetPasswordSubtitle": "Introduza e confirme a sua nova palavra-passe.",
         "newPasswordLabel": "Nova palavra-passe",
@@ -47,7 +47,7 @@
         "forgotPasswordFailed": "Algo correu mal. Tente novamente."
     },
     "Common": {
-        "smtpNotConfigured": "O e-mail não está configurado. Verifique a configuração SMTP.",
+        "smtpNotConfigured": "Configure o seu servidor de e-mail em Definições → Notificações.",
         "showPassword": "Mostrar palavra-passe",
         "hidePassword": "Ocultar palavra-passe"
     },
@@ -357,7 +357,8 @@
             "currency": "Moeda e formato numérico",
             "export": "Definições de exportação para Excel",
             "pdf": "Definições de exportação para PDF",
-            "share": "Definição de partilha por e-mail"
+            "share": "Definição de partilha por e-mail",
+            "mail": "Servidor de e-mail (sem palavra-passe)"
         }
     },
     "SnapshotRecoverySection": {
@@ -517,7 +518,9 @@
             "enable": "Ativar notificações",
             "toggle": "Ativar notificações do navegador",
             "osHint": "As notificações não aparecem? Verificar as definições de notificações do sistema operativo (macOS: Definições do Sistema → Notificações).",
-            "blockedWarning": "As notificações do navegador estão bloqueadas. Ative-as nas definições do navegador ou do sistema operativo."
+            "blockedWarning": "As notificações do navegador estão bloqueadas. Ative-as nas definições do navegador ou do sistema operativo.",
+            "desktopTitle": "Notificações do sistema",
+            "desktopToggle": "Mostrar notificações do sistema"
         },
         "telegramNotifications": {
             "title": "Notificações do Telegram",
@@ -605,7 +608,30 @@
             "remove": "Remover {email}"
         },
         "categoryDeleted": "Categoria eliminada",
-        "categoryInUseArchived": "A categoria é usada por contas, por isso foi arquivada"
+        "categoryInUseArchived": "A categoria é usada por contas, por isso foi arquivada",
+        "smtp": {
+            "title": "Servidor de e-mail",
+            "description": "A conta a partir da qual o Olibilo envia os lembretes por e-mail.",
+            "host": "Endereço do servidor",
+            "port": "Porta",
+            "user": "Utilizador",
+            "password": "Palavra-passe",
+            "passwordSaved": "Guardada. Escreva para substituir",
+            "from_addr": "Endereço do remetente (opcional)",
+            "useTls": "Ligação encriptada (STARTTLS)",
+            "sendTest": "Enviar teste",
+            "testSent": "E-mail de teste enviado",
+            "testFailed": "Não foi possível enviar o e-mail de teste. Verifique o endereço, o utilizador e a palavra-passe.",
+            "saveFailed": "Não foi possível guardar. O cofre de palavras-passe do sistema pode estar bloqueado.",
+            "loadFailed": "Não foi possível carregar as definições de e-mail.",
+            "passwordRequired": "Os dados do servidor mudaram. Escreva a palavra-passe novamente.",
+            "badPort": "Neste servidor use a porta 25, 465, 587 ou 2525."
+        },
+        "autostart": {
+            "title": "Iniciar com o computador",
+            "description": "Os lembretes só são enviados enquanto o Olibilo está em execução.",
+            "toggle": "Iniciar o Olibilo ao iniciar sessão"
+        }
     },
     "Categories": {
         "housing": "Habitação",
@@ -843,13 +869,14 @@
                 "q": "Como se recebem lembretes?",
                 "s1": "Abra <b>{settings}</b> → <b>{tabNotifications}</b>.",
                 "s2": "Ativar lembretes por e-mail, navegador ou Telegram e escolher quando devem chegar.",
-                "s3": "O e-mail e o Telegram precisam primeiro de uma configuração curta. A página indica o que preencher."
+                "s3": "O e-mail exige primeiro o preenchimento de <b>{mailServer}</b>, e o Telegram uma breve configuração própria."
             },
             "backup": {
                 "q": "Como se faz uma cópia de segurança?",
                 "s1": "Abra <b>{settings}</b> → <b>{tabBackup}</b>.",
                 "s2": "Toque em <b>{backup}</b>, escolha o que incluir e descarregue o ficheiro.",
-                "s3": "Guarde o ficheiro num sítio seguro."
+                "s3": "Guarde o ficheiro num sítio seguro.",
+                "s4": "O servidor de e-mail é guardado sem a palavra-passe: após restaurar noutra conta ou computador, volte a escrevê-la."
             },
             "restore": {
                 "q": "Como se recuperam os dados de uma cópia?",
@@ -879,6 +906,24 @@
                 "q": "Como se põe a app no telemóvel?",
                 "s1": "Abra a app no navegador do telemóvel.",
                 "s2": "No menu do navegador escolha “Adicionar ao ecrã principal” (iPhone: Partilhar → “Adicionar ao ecrã principal”)."
+            },
+            "remindersDesktop": {
+                "q": "Como ativar os lembretes?",
+                "s1": "Abra <b>{settings}</b> → <b>{tabNotifications}</b>.",
+                "s2": "Ative os lembretes por e-mail, do sistema ou Telegram e escolha quando devem chegar.",
+                "s3": "O e-mail exige primeiro o preenchimento de <b>{mailServer}</b>, e o Telegram uma breve configuração própria."
+            },
+            "mailServer": {
+                "q": "Como configurar o e-mail?",
+                "s1": "Abra <b>{settings}</b> → <b>{tabNotifications}</b> → <b>{mailServer}</b> e indique o servidor, o utilizador e a palavra-passe.",
+                "s2": "O Gmail e serviços semelhantes exigem uma “palavra-passe de aplicação”, criada nas definições de segurança da conta.",
+                "s3": "Guarde e depois prima <b>{sendTest}</b>.",
+                "s4": "Cada conta tem o seu próprio servidor de e-mail. Sem ele não recebe e-mails, nem para repor a palavra-passe."
+            },
+            "keepRunning": {
+                "q": "Porque não chegou o lembrete?",
+                "s1": "Os lembretes só são enviados com o computador ligado e o Olibilo em execução. Fechar a janela não o encerra.",
+                "s2": "Se o computador esteve desligado um dia inteiro, os lembretes desse dia não são enviados depois."
             }
         },
         "searchPlaceholder": "Pesquisar na ajuda…",

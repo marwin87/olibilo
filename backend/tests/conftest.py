@@ -222,3 +222,12 @@ def sync_payments(client: TestClient, token: str, month: str | None = None) -> N
     target = month or _date.today().strftime("%Y-%m")
     r = client.post(f"/bills/sync-instances?month={target}", headers=auth(token))
     assert r.status_code == 204, r.text
+
+
+def set_mail(email: str) -> None:
+    """Give one account its own mail server, as Settings -> Mail server would."""
+    from app.models.user import User
+
+    with sessionmaker(bind=engine)() as db:
+        db.query(User).filter(User.email == email).update({"smtp_host": "smtp.test"})
+        db.commit()

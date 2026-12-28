@@ -6,7 +6,7 @@ from unittest.mock import patch
 
 import pytest
 
-from tests.conftest import auth, enable_notifications, register_and_login
+from tests.conftest import auth, enable_notifications, register_and_login, set_mail
 
 _PASSWORD = "pw123456"
 
@@ -262,25 +262,19 @@ def test_login_missing_fields_returns_422(client):
 
 
 def test_send_notification_no_smtp_returns_400(client):
-    from unittest.mock import patch
-
     token = register_and_login(client, "notif_nosmtp@test.com", _PASSWORD)
-    with patch("app.routers.auth.settings") as mock_settings:
-        mock_settings.smtp_host = None
-        r = client.post("/auth/send-notification-now", headers=auth(token))
+    r = client.post("/auth/send-notification-now", headers=auth(token))
     assert r.status_code == 400
 
 
 def test_send_notification_reminders_disabled_returns_zero(client):
-    from unittest.mock import patch
 
     token = register_and_login(client, "notif_off@test.com", _PASSWORD)
     client.patch(
         "/auth/me", json={"email_reminders_enabled": False}, headers=auth(token)
     )
-    with patch("app.routers.auth.settings") as mock_settings:
-        mock_settings.smtp_host = "smtp.test"
-        r = client.post("/auth/send-notification-now", headers=auth(token))
+    set_mail("notif_off@test.com")
+    r = client.post("/auth/send-notification-now", headers=auth(token))
     assert r.status_code == 200
     assert r.json()["sent"] == 0
 
@@ -290,11 +284,10 @@ def test_send_notification_calls_service_and_returns_count(client):
 
     token = register_and_login(client, "notif_ok@test.com", _PASSWORD)
     enable_notifications(client, token)
+    set_mail("notif_ok@test.com")
     with (
-        patch("app.routers.auth.settings") as mock_settings,
         patch("app.routers.auth.send_reminders_for_user", return_value=2) as mock_send,
     ):
-        mock_settings.smtp_host = "smtp.test"
         r = client.post("/auth/send-notification-now", headers=auth(token))
     assert r.status_code == 200
     assert r.json()["sent"] == 2
@@ -307,41 +300,33 @@ def test_send_notification_calls_service_and_returns_count(client):
 
 
 def test_send_monthly_summary_no_smtp_returns_400(client):
-    from unittest.mock import patch
-
     token = register_and_login(client, "summary_nosmtp@test.com", _PASSWORD)
-    with patch("app.routers.auth.settings") as mock_settings:
-        mock_settings.smtp_host = None
-        r = client.post("/auth/send-monthly-summary-now", headers=auth(token))
+    r = client.post("/auth/send-monthly-summary-now", headers=auth(token))
     assert r.status_code == 400
 
 
 def test_send_monthly_summary_disabled_returns_false(client):
-    from unittest.mock import patch
 
     token = register_and_login(client, "summary_off@test.com", _PASSWORD)
     client.patch(
         "/auth/me", json={"monthly_summary_enabled": False}, headers=auth(token)
     )
-    with patch("app.routers.auth.settings") as mock_settings:
-        mock_settings.smtp_host = "smtp.test"
-        r = client.post("/auth/send-monthly-summary-now", headers=auth(token))
+    set_mail("summary_off@test.com")
+    r = client.post("/auth/send-monthly-summary-now", headers=auth(token))
     assert r.status_code == 200
     assert r.json()["sent"] is False
 
 
 def test_send_monthly_summary_master_toggle_off_returns_false(client):
     """Master toggle (email_reminders_enabled=False) also blocks monthly summary."""
-    from unittest.mock import patch
 
     token = register_and_login(client, "summary_master_off@test.com", _PASSWORD)
     # Disable master toggle only — monthly_summary_enabled stays True (default)
     client.patch(
         "/auth/me", json={"email_reminders_enabled": False}, headers=auth(token)
     )
-    with patch("app.routers.auth.settings") as mock_settings:
-        mock_settings.smtp_host = "smtp.test"
-        r = client.post("/auth/send-monthly-summary-now", headers=auth(token))
+    set_mail("summary_master_off@test.com")
+    r = client.post("/auth/send-monthly-summary-now", headers=auth(token))
     assert r.status_code == 200
     assert r.json()["sent"] is False
 
@@ -351,13 +336,12 @@ def test_send_monthly_summary_calls_service(client):
 
     token = register_and_login(client, "summary_ok@test.com", _PASSWORD)
     enable_notifications(client, token)
+    set_mail("summary_ok@test.com")
     with (
-        patch("app.routers.auth.settings") as mock_settings,
         patch(
             "app.routers.auth.send_monthly_summary_for_user", return_value=True
         ) as mock_send,
     ):
-        mock_settings.smtp_host = "smtp.test"
         r = client.post("/auth/send-monthly-summary-now", headers=auth(token))
     assert r.status_code == 200
     assert r.json()["sent"] is True
@@ -373,11 +357,8 @@ def test_send_monthly_summary_now_does_not_set_flag(client_db):
     client, db = client_db
     token = register_and_login(client, "summary_flag@test.com", _PASSWORD)
     enable_notifications(client, token)
-    with (
-        patch("app.routers.auth.settings") as mock_settings,
-        patch("app.routers.auth.send_monthly_summary_for_user", return_value=True),
-    ):
-        mock_settings.smtp_host = "smtp.test"
+    set_mail("summary_flag@test.com")
+    with (patch("app.routers.auth.send_monthly_summary_for_user", return_value=True),):
         r = client.post("/auth/send-monthly-summary-now", headers=auth(token))
     assert r.status_code == 200
     assert r.json()["sent"] is True
@@ -581,13 +562,10 @@ _SHARE = {"emails": ["friend@gmail.com"], "month": "2026-09"}
 def _share(client, token, body=None):
     from unittest.mock import patch
 
-    with (
-        patch("app.routers.auth.settings") as mock_settings,
-        patch(
-            "app.routers.auth.send_monthly_summary_for_user", return_value=True
-        ) as mock_send,
-    ):
-        mock_settings.smtp_host = "smtp.test"
+    set_mail(client.get("/auth/me", headers=auth(token)).json()["email"])
+    with patch(
+        "app.routers.auth.send_monthly_summary_for_user", return_value=True
+    ) as mock_send:
         r = client.post("/auth/share-month", json=body or _SHARE, headers=auth(token))
     return r, mock_send
 
@@ -657,9 +635,7 @@ def test_share_month_smtp_missing_and_rate_limit(client):
     _share_sent.clear()  # user ids are reused across tests
     tok = register_and_login(client, "share_lim@test.com", _PASSWORD)
     client.patch("/auth/me", json={"share_enabled": True}, headers=auth(tok))
-    with patch("app.routers.auth.settings") as mock_settings:
-        mock_settings.smtp_host = None
-        r = client.post("/auth/share-month", json=_SHARE, headers=auth(tok))
+    r = client.post("/auth/share-month", json=_SHARE, headers=auth(tok))
     assert r.status_code == 400
     codes = [_share(client, tok)[0].status_code for _ in range(11)]
     assert codes[:10] == [200] * 10 and codes[10] == 429

@@ -191,7 +191,7 @@ def build_xlsx(
             ws.sheet_properties.pageSetUpPr = PageSetupProperties(fitToPage=True)
             ws.page_setup.fitToWidth = 1
             ws.page_setup.fitToHeight = 0  # as many pages tall as needed
-            ws.oddFooter.left.text = f"{footer_text()} · {today.isoformat()}"
+            ws.oddFooter.left.text = f"{footer_text(today)} · {today.isoformat()}"
             ws.oddFooter.right.text = "&P / &N"
             for col_idx, header in enumerate(headers, start=1):
                 cell = ws.cell(row=1, column=col_idx)

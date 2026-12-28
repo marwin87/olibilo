@@ -40,6 +40,9 @@ import { TelegramNotificationsTile } from "@/components/settings/TelegramNotific
 import { BrowserNotificationsTile } from "@/components/settings/BrowserNotificationsTile";
 import { ServerTimeNote } from "@/components/settings/ServerTimeNote";
 import { AboutTile } from "@/components/settings/AboutTile";
+import { SmtpServerTile } from "@/components/settings/SmtpServerTile";
+import { AutostartTile } from "@/components/settings/AutostartTile";
+import { IS_DESKTOP } from "@/lib/desktop";
 import { CategoriesTile } from "@/components/settings/CategoriesTile";
 import { UnsavedChangesDialog } from "@/components/settings/UnsavedChangesDialog";
 import PageHeader from "@/components/PageHeader";
@@ -84,8 +87,8 @@ const TAB_COLOR: Record<TabKey, TileColor> = {
 // Tile ids per tab, in render order. A tab with more than one tile gets a collapse/expand-all button.
 const TILES_BY_TAB: Record<TabKey, string[]> = {
   account: ["profile", "password", "deleteAccount"],
-  preferences: ["currency", "timeZone", "decimalSeparator", "languages"],
-  notifications: ["email", "telegram", "browser"],
+  preferences: ["currency", "timeZone", "decimalSeparator", "languages", ...(IS_DESKTOP ? ["autostart"] : [])],
+  notifications: ["smtp", "email", "telegram", "browser"],
   categories: ["categories"],
   reports: ["exportXlsx", "exportPdf", "share"],
   data: ["backup", "restore"],
@@ -110,6 +113,7 @@ export default function SettingsPage() {
   const [timeZoneDirty, setTimeZoneDirty] = useState(false);
   const [emailDirty, setEmailDirty] = useState(false);
   const [telegramDirty, setTelegramDirty] = useState(false);
+  const [smtpDirty, setSmtpDirty] = useState(false);
   const [passwordDirty, setPasswordDirty] = useState(false);
   const [pendingHref, setPendingHref] = useState<string | null>(null);
   const [pendingLogout, setPendingLogout] = useState(false);
@@ -132,6 +136,7 @@ export default function SettingsPage() {
     timeZoneDirty ||
     emailDirty ||
     telegramDirty ||
+    smtpDirty ||
     passwordDirty;
 
   const onProfileDirty = useCallback((d: boolean) => setProfileDirty(d), []);
@@ -139,6 +144,7 @@ export default function SettingsPage() {
   const onTimeZoneDirty = useCallback((d: boolean) => setTimeZoneDirty(d), []);
   const onEmailDirty = useCallback((d: boolean) => setEmailDirty(d), []);
   const onTelegramDirty = useCallback((d: boolean) => setTelegramDirty(d), []);
+  const onSmtpDirty = useCallback((d: boolean) => setSmtpDirty(d), []);
   const onPasswordDirty = useCallback((d: boolean) => setPasswordDirty(d), []);
 
   function selectTab(tab: TabKey) {
@@ -427,6 +433,7 @@ export default function SettingsPage() {
         />
         <DecimalSeparatorTile {...tileFold("decimalSeparator")} t={t} />
         <LanguagesTile {...tileFold("languages")} t={t} />
+        {IS_DESKTOP && <AutostartTile {...tileFold("autostart")} t={t} />}
       </div>
 
       <button
@@ -461,6 +468,8 @@ export default function SettingsPage() {
         }`}
       >
         <ServerTimeNote timeZone={profile.timezone} />
+
+        <SmtpServerTile {...tileFold("smtp")} t={t} onDirtyChange={onSmtpDirty} />
 
         <EmailNotificationsTile {...tileFold("email")}
           profile={profile}

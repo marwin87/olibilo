@@ -34,7 +34,7 @@
         "forgotPasswordSubtitle": "Enter your email and we'll send you a reset link.",
         "sendResetLink": "Send reset link",
         "sendingResetLink": "Sending…",
-        "resetLinkSent": "If that email is registered, you'll receive a reset link shortly.",
+        "resetLinkSent": "If that account has a mail server set up, you'll receive a reset link shortly.",
         "resetPasswordTitle": "Set a new password",
         "resetPasswordSubtitle": "Enter and confirm your new password.",
         "newPasswordLabel": "New password",
@@ -47,7 +47,7 @@
         "forgotPasswordFailed": "Something went wrong. Please try again."
     },
     "Common": {
-        "smtpNotConfigured": "E-mail is not configured. Check SMTP configuration.",
+        "smtpNotConfigured": "Set up your mail server in Settings → Notifications.",
         "showPassword": "Show password",
         "hidePassword": "Hide password"
     },
@@ -357,7 +357,8 @@
             "currency": "Currency & number format",
             "export": "Excel export settings",
             "pdf": "PDF export settings",
-            "share": "Share by email setting"
+            "share": "Share by email setting",
+            "mail": "Mail server (without password)"
         }
     },
     "SnapshotRecoverySection": {
@@ -517,7 +518,9 @@
             "enable": "Enable notifications",
             "toggle": "Enable browser notifications",
             "osHint": "No notifications showing? Check the OS notification settings (macOS: System Settings → Notifications).",
-            "blockedWarning": "Browser notifications are blocked. Enable them in the browser or operating system settings."
+            "blockedWarning": "Browser notifications are blocked. Enable them in the browser or operating system settings.",
+            "desktopTitle": "System notifications",
+            "desktopToggle": "Show system notifications"
         },
         "telegramNotifications": {
             "title": "Telegram Notifications",
@@ -605,7 +608,30 @@
             "remove": "Remove {email}"
         },
         "categoryDeleted": "Category deleted",
-        "categoryInUseArchived": "Category is used by bills, so it was archived instead"
+        "categoryInUseArchived": "Category is used by bills, so it was archived instead",
+        "smtp": {
+            "title": "Mail server",
+            "description": "The account Olibilo sends your e-mail reminders from.",
+            "host": "Server address",
+            "port": "Port",
+            "user": "Login",
+            "password": "Password",
+            "passwordSaved": "Saved. Type to replace",
+            "from_addr": "Sender address (optional)",
+            "useTls": "Encrypted connection (STARTTLS)",
+            "sendTest": "Send test",
+            "testSent": "Test e-mail sent",
+            "testFailed": "The test e-mail could not be sent. Check the address, login and password.",
+            "saveFailed": "Could not save. The system password store may be locked.",
+            "loadFailed": "Could not load the mail settings.",
+            "passwordRequired": "The server details changed. Type the password again.",
+            "badPort": "On this server use port 25, 465, 587 or 2525."
+        },
+        "autostart": {
+            "title": "Start with the computer",
+            "description": "Reminders are sent only while Olibilo is running.",
+            "toggle": "Start Olibilo when I log in"
+        }
     },
     "Categories": {
         "housing": "Housing",
@@ -843,13 +869,14 @@
                 "q": "How are reminders turned on?",
                 "s1": "Open <b>{settings}</b> → <b>{tabNotifications}</b>.",
                 "s2": "Turn on email, browser or Telegram reminders and choose when they should arrive.",
-                "s3": "Email and Telegram need a short setup first. The page shows what to fill in."
+                "s3": "Email needs the <b>{mailServer}</b> filled in first, and Telegram a short setup of its own."
             },
             "backup": {
                 "q": "How is a backup made?",
                 "s1": "Open <b>{settings}</b> → <b>{tabBackup}</b>.",
                 "s2": "Press <b>{backup}</b>, choose what to include and download the file.",
-                "s3": "Keep the file in a safe place."
+                "s3": "Keep the file in a safe place.",
+                "s4": "The mail server is included without its password: after restoring on another account or computer, type it again."
             },
             "restore": {
                 "q": "How is data brought back from a backup?",
@@ -879,6 +906,24 @@
                 "q": "How is the app put on a phone?",
                 "s1": "Open the app in the phone’s browser.",
                 "s2": "In the browser menu choose “Add to Home screen” (on iPhone: Share → “Add to Home Screen”)."
+            },
+            "remindersDesktop": {
+                "q": "How are reminders turned on?",
+                "s1": "Open <b>{settings}</b> → <b>{tabNotifications}</b>.",
+                "s2": "Turn on email, system or Telegram reminders and choose when they should arrive.",
+                "s3": "Email needs the <b>{mailServer}</b> filled in first, and Telegram a short setup of its own."
+            },
+            "mailServer": {
+                "q": "How is email set up?",
+                "s1": "Open <b>{settings}</b> → <b>{tabNotifications}</b> → <b>{mailServer}</b> and fill in the server, login and password.",
+                "s2": "Gmail and similar services need an “app password”, created in the mail account’s security settings.",
+                "s3": "Save, then press <b>{sendTest}</b>.",
+                "s4": "Every account has its own mail server. Without it you get no e-mail, password reset included."
+            },
+            "keepRunning": {
+                "q": "Why did no reminder arrive?",
+                "s1": "Reminders are sent only while the computer is on and Olibilo is running. Closing the window keeps it running.",
+                "s2": "If the computer was off for a whole day, that day’s reminders are not sent later."
             }
         },
         "searchPlaceholder": "Search help…",

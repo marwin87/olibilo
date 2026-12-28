@@ -3,6 +3,7 @@ from unittest.mock import patch
 
 import pytest
 
+from app.services import notify
 from app.services.notify import (
     NotificationError,
     encrypt_secret,
@@ -75,3 +76,10 @@ def test_telegram_url_is_accepted_by_apprise():
     import apprise
 
     assert apprise.Apprise().add("tgram://123456789:AAF3kxyz_-abc/-1001234567890")
+
+
+def test_smtp_url_uses_implicit_tls_on_port_465():
+    args = dict(host="h", user=None, password=None, from_addr="a@b.c", to_addr="d@e.f")
+    assert "mode=ssl" in notify.smtp_url(port=465, use_tls=True, **args)
+    assert "mode=starttls" in notify.smtp_url(port=587, use_tls=True, **args)
+    assert "mode=insecure" in notify.smtp_url(port=465, use_tls=False, **args)

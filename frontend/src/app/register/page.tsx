@@ -1,5 +1,6 @@
 "use client";
 
+import { rememberAccount } from "@/lib/account-key";
 import { useState, FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
@@ -48,6 +49,7 @@ export default function RegisterPage() {
         // The browser's zone becomes the account's time zone (editable in Settings)
         body: JSON.stringify({ email, password, timezone: browserTimeZone() }),
       });
+      rememberAccount(email);
       login();
       router.push("/dashboard");
     } catch (err) {

@@ -34,7 +34,7 @@
         "forgotPasswordSubtitle": "Inserisci la tua email e ti invieremo un link di reimpostazione.",
         "sendResetLink": "Invia link di reimpostazione",
         "sendingResetLink": "Invio in corso…",
-        "resetLinkSent": "Se quell'email è registrata, riceverai a breve un link di reimpostazione.",
+        "resetLinkSent": "Se per questo account è configurato un server di posta, riceverai presto un link.",
         "resetPasswordTitle": "Imposta una nuova password",
         "resetPasswordSubtitle": "Inserisci e conferma la tua nuova password.",
         "newPasswordLabel": "Nuova password",
@@ -47,7 +47,7 @@
         "forgotPasswordFailed": "Qualcosa è andato storto. Riprova."
     },
     "Common": {
-        "smtpNotConfigured": "L'email non è configurata. Controlla la configurazione SMTP.",
+        "smtpNotConfigured": "Configura il tuo server di posta in Impostazioni → Notifiche.",
         "showPassword": "Mostra password",
         "hidePassword": "Nascondi password"
     },
@@ -357,7 +357,8 @@
             "currency": "Valuta e formato numerico",
             "export": "Impostazioni di esportazione Excel",
             "pdf": "Impostazioni di esportazione PDF",
-            "share": "Impostazione di condivisione via e-mail"
+            "share": "Impostazione di condivisione via e-mail",
+            "mail": "Server di posta (senza password)"
         }
     },
     "SnapshotRecoverySection": {
@@ -517,7 +518,9 @@
             "enable": "Attiva notifiche",
             "toggle": "Attiva notifiche del browser",
             "osHint": "Le notifiche non compaiono? Controllare le impostazioni di notifica del sistema operativo (macOS: Impostazioni di sistema → Notifiche).",
-            "blockedWarning": "Le notifiche del browser sono bloccate. Attivale nelle impostazioni del browser o del sistema operativo."
+            "blockedWarning": "Le notifiche del browser sono bloccate. Attivale nelle impostazioni del browser o del sistema operativo.",
+            "desktopTitle": "Notifiche di sistema",
+            "desktopToggle": "Mostra le notifiche di sistema"
         },
         "telegramNotifications": {
             "title": "Notifiche Telegram",
@@ -605,7 +608,30 @@
             "remove": "Rimuovi {email}"
         },
         "categoryDeleted": "Categoria eliminata",
-        "categoryInUseArchived": "La categoria è usata da alcune bollette, quindi è stata archiviata"
+        "categoryInUseArchived": "La categoria è usata da alcune bollette, quindi è stata archiviata",
+        "smtp": {
+            "title": "Server di posta",
+            "description": "L’account da cui Olibilo invia i promemoria via e-mail.",
+            "host": "Indirizzo del server",
+            "port": "Porta",
+            "user": "Nome utente",
+            "password": "Password",
+            "passwordSaved": "Salvata. Digita per sostituirla",
+            "from_addr": "Indirizzo mittente (facoltativo)",
+            "useTls": "Connessione cifrata (STARTTLS)",
+            "sendTest": "Invia prova",
+            "testSent": "E-mail di prova inviata",
+            "testFailed": "Impossibile inviare l’e-mail di prova. Controlla indirizzo, nome utente e password.",
+            "saveFailed": "Salvataggio non riuscito. L’archivio password del sistema potrebbe essere bloccato.",
+            "loadFailed": "Impossibile caricare le impostazioni della posta.",
+            "passwordRequired": "I dati del server sono cambiati. Digita di nuovo la password.",
+            "badPort": "Su questo server usa la porta 25, 465, 587 o 2525."
+        },
+        "autostart": {
+            "title": "Avvia con il computer",
+            "description": "I promemoria vengono inviati solo mentre Olibilo è in esecuzione.",
+            "toggle": "Avvia Olibilo all’accesso"
+        }
     },
     "Categories": {
         "housing": "Casa",
@@ -843,13 +869,14 @@
                 "q": "Come si ricevono i promemoria?",
                 "s1": "Apri <b>{settings}</b> → <b>{tabNotifications}</b>.",
                 "s2": "Attiva i promemoria via e-mail, browser o Telegram e scegli quando riceverli.",
-                "s3": "E-mail e Telegram richiedono una breve configurazione. La pagina indica cosa compilare."
+                "s3": "Per l’e-mail va prima compilato <b>{mailServer}</b>; Telegram ha una sua breve configurazione."
             },
             "backup": {
                 "q": "Come si fa un backup?",
                 "s1": "Apri <b>{settings}</b> → <b>{tabBackup}</b>.",
                 "s2": "Premi <b>{backup}</b>, scegli cosa includere e scarica il file.",
-                "s3": "Conserva il file in un posto sicuro."
+                "s3": "Conserva il file in un posto sicuro.",
+                "s4": "Il server di posta è salvato senza password: dopo il ripristino su un altro account o computer, inseriscila di nuovo."
             },
             "restore": {
                 "q": "Come si recuperano i dati da un backup?",
@@ -879,6 +906,24 @@
                 "q": "Come si mette l’app sul telefono?",
                 "s1": "Apri l’app nel browser del telefono.",
                 "s2": "Nel menu del browser scegli “Aggiungi a schermata Home” (iPhone: Condividi → “Aggiungi alla schermata Home”)."
+            },
+            "remindersDesktop": {
+                "q": "Come si attivano i promemoria?",
+                "s1": "Apri <b>{settings}</b> → <b>{tabNotifications}</b>.",
+                "s2": "Attiva i promemoria via e-mail, di sistema o Telegram e scegli quando devono arrivare.",
+                "s3": "Per l’e-mail va prima compilato <b>{mailServer}</b>; Telegram ha una sua breve configurazione."
+            },
+            "mailServer": {
+                "q": "Come si configura l’e-mail?",
+                "s1": "Apri <b>{settings}</b> → <b>{tabNotifications}</b> → <b>{mailServer}</b> e inserisci server, nome utente e password.",
+                "s2": "Gmail e servizi simili richiedono una “password per le app”, creata nelle impostazioni di sicurezza dell’account.",
+                "s3": "Salva, poi premi <b>{sendTest}</b>.",
+                "s4": "Ogni account ha il proprio server di posta. Senza, non ricevi e-mail, nemmeno per reimpostare la password."
+            },
+            "keepRunning": {
+                "q": "Perché non è arrivato il promemoria?",
+                "s1": "I promemoria vengono inviati solo con il computer acceso e Olibilo in esecuzione. Chiudere la finestra non lo ferma.",
+                "s2": "Se il computer è rimasto spento per un giorno intero, i promemoria di quel giorno non vengono inviati dopo."
             }
         },
         "searchPlaceholder": "Cerca nell’aiuto…",

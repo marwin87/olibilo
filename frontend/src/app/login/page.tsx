@@ -1,5 +1,6 @@
 "use client";
 
+import { rememberAccount } from "@/lib/account-key";
 import { useState, useEffect, FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
@@ -19,20 +20,12 @@ export default function LoginPage() {
   const { login } = useAuth();
   const { notifyDueToday } = useNotifications();
   const t = useTranslations("Auth");
-  const tCommon = useTranslations("Common");
   // Starts null on both server and client render so hydration can't mismatch
   // on it; the real value is read once, after mount, below.
   const [error, setError] = useState<string | null>(null);
   const [emailError, setEmailError] = useState<string | null>(null);
   const [passwordError, setPasswordError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
-  const [smtpConfigured, setSmtpConfigured] = useState(false);
-
-  useEffect(() => {
-    apiFetch<{ configured: boolean }>("/auth/smtp-status")
-      .then((data) => setSmtpConfigured(data?.configured ?? false))
-      .catch(() => setSmtpConfigured(false));
-  }, []);
 
   // Two independent triggers for this banner: a client-side 401 caught
   // mid-session (flagged via sessionStorage, see auth-context.tsx), or
@@ -80,6 +73,7 @@ export default function LoginPage() {
         method: "POST",
         body: JSON.stringify({ email, password }),
       });
+      rememberAccount(email);
       login();
       void notifyDueToday();
       router.push("/dashboard");
@@ -168,24 +162,13 @@ export default function LoginPage() {
             </div>
 
             <div className="-mt-2 flex justify-end">
-              {smtpConfigured ? (
-                <Link
-                  href="/forgot-password"
-                  className="inline-flex items-center gap-1 text-sm font-semibold text-[#079447] transition-colors hover:text-[#067A3A] dark:text-emerald-400 dark:hover:text-emerald-300"
-                >
-                  {t("forgotPassword")}
-                  <ArrowRight size={17} strokeWidth={2} />
-                </Link>
-              ) : (
-                <div className="text-right">
-                  <span className="text-sm text-slate-400 dark:text-slate-500">
-                    {t("forgotPassword")}
-                  </span>
-                  <p className="mt-1 text-xs text-slate-400 dark:text-slate-500">
-                    {tCommon("smtpNotConfigured")}
-                  </p>
-                </div>
-              )}
+              <Link
+                href="/forgot-password"
+                className="inline-flex items-center gap-1 text-sm font-semibold text-[#079447] transition-colors hover:text-[#067A3A] dark:text-emerald-400 dark:hover:text-emerald-300"
+              >
+                {t("forgotPassword")}
+                <ArrowRight size={17} strokeWidth={2} />
+              </Link>
             </div>
 
             <Button type="submit" variant="solid" size="lg" loading={loading} className="w-full">

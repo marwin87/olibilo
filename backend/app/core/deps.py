@@ -13,10 +13,31 @@ from app.models.user import User
 bearer = HTTPBearer(auto_error=False)
 
 
+class _SignedIn:
+    """Desktop only: whose session the window holds, for native notifications."""
+
+    account: int | None = None
+
+
+signed_in = _SignedIn()
+
+
 def current_user(
     request: Request,
     creds: HTTPAuthorizationCredentials | None = Depends(bearer),
     db: Session = Depends(get_db),
+) -> User:
+    try:
+        user = _authenticate(request, creds, db)
+    except HTTPException:
+        signed_in.account = None  # expired or signed out
+        raise
+    signed_in.account = user.id
+    return user
+
+
+def _authenticate(
+    request: Request, creds: HTTPAuthorizationCredentials | None, db: Session
 ) -> User:
     # Accept token from Authorization header OR HttpOnly cookie.
     token: str | None = None

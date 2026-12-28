@@ -5,11 +5,23 @@ import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import SearchInput from "@/components/SearchInput";
 import { resetOnboarding } from "@/components/help/OnboardingChecklist";
+import { IS_DESKTOP } from "@/lib/desktop";
 
 const SECTIONS = [
   { key: "bills", items: ["addBill", "draft", "repeat", "editBill", "stopBill"] },
   { key: "payments", items: ["dashboard", "seePayments", "statusColors", "filters", "markPaid", "editPayment", "revert", "deletePayment", "export", "share"] },
-  { key: "settings", items: ["reminders", "backup", "restore", "categories", "language", "account", "install"] },
+  {
+    key: "settings",
+    items: [
+      ...(IS_DESKTOP ? (["remindersDesktop", "mailServer", "keepRunning"] as const) : (["reminders", "mailServer"] as const)),
+      "backup",
+      "restore",
+      "categories",
+      "language",
+      "account",
+      ...(IS_DESKTOP ? [] : (["install"] as const)),
+    ],
+  },
 ] as const;
 
 const MAX_STEPS = 4;
@@ -61,6 +73,8 @@ export default function HelpContent({ scroll = false, onDone }: { scroll?: boole
     tabCategories: tSettings("tabs.categories"),
     tabReports: tSettings("tabs.reports"),
     tabBackup: tSettings("tabs.data"),
+    mailServer: tSettings("smtp.title"),
+    sendTest: tSettings("smtp.sendTest"),
     backup: tSettings("backup.button"),
     restore: tSettings("restore.button"),
   };
