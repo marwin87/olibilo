@@ -142,14 +142,6 @@ jobs:
       - name: Cleanup
         if: always()
         run: docker compose down -v
-  desktop:
-    name: macOS app
-    if: github.event_name == 'push'
-    needs:
-      - frontend
-      - backend
-    uses: ./.github/workflows/desktop.yml
-
   pages:
     name: Landing page (GitHub Pages)
     if: github.event_name == 'push'
