@@ -398,6 +398,49 @@ def inject_subscriptions_lifecycle(data: dict) -> dict:
     return data
 
 
+# What stays unpaid this month, {bill name: days from today}: few enough that every status,
+# paid included, fits on the first screen of the Payments page. Names, not ids: restore
+# renumbers the bills.
+UNPAID = {
+    "Internet": -6,  # overdue
+    "Monthly Bus Pass": -3,  # overdue, PLN
+    "Rent": 0,  # due today
+    "Gas": 1,  # upcoming
+    "Course Instalments": 2,  # upcoming, with the "Last" ribbon
+}
+
+
+def settle_past(session: requests.Session, token: str) -> None:
+    """Give this month a fixed mix of overdue / today / upcoming (UNPAID) and pay
+    everything else, so the demo looks the same whichever day the script runs.
+    On the 1st nothing can be overdue and on the last day nothing can be upcoming."""
+    today = today_in_demo_zone()
+    current = today.strftime("%Y-%m")
+    first_day = today.replace(day=1)
+    last_day = (today.replace(day=28) + timedelta(days=4)).replace(day=1) - timedelta(days=1)
+    headers = {"Authorization": f"Bearer {token}"}
+
+    def call(method: str, path: str, **kwargs):
+        r = session.request(method, f"{BASE_URL}/bills{path}", headers=headers, **kwargs)
+        r.raise_for_status()
+        return r.json() if r.content else None
+
+    call("POST", "/sync-instances")  # what the app does on first visit
+    for offset in range(11, -1, -1):  # oldest first: paying creates the next period
+        idx = today.year * 12 + today.month - 1 - offset
+        month = f"{idx // 12}-{idx % 12 + 1:02d}"
+        for i in call("GET", "/payments", params={"month": month}):
+            if month == current and i["bill_name"] in UNPAID:
+                due = today + timedelta(days=UNPAID[i["bill_name"]])
+                due = min(max(due, first_day), last_day)
+                if i["status"] == "paid":
+                    call("POST", f"/payments/{i['id']}/unpay")
+                call("PATCH", f"/payments/{i['id']}", json={"due_date": due.isoformat()})
+            elif i["status"] != "paid":
+                paid_at = min(i["due_date"], today.isoformat())  # early payments too
+                call("POST", f"/payments/{i['id']}/pay", json={"paid_at": paid_at})
+
+
 def has_data(session: requests.Session, token: str) -> bool:
     r = session.get(
         f"{BASE_URL}/bills",
@@ -455,6 +498,7 @@ def restore(session: requests.Session, token: str) -> None:
     result = r.json()
     print(f"  Restored {result['restored_templates']} bill templates")
     print(f"  Restored {result['restored_instances']} payment instances")
+    settle_past(session, token)
 
 
 def main() -> None:

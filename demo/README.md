@@ -59,6 +59,8 @@ All notifications are switched off for this account (email, Telegram, browser), 
 
 **Plus 9 instances generated for the current month at seed time** (`inject_current_month_cases` in `seed.py`), since the static rows above are dated in fixed 2026 months that won't generally line up with whatever "today" is when you run the script. Whichever month the Payments page opens to by default, it shows every case at a glance: upcoming (due today), overdue, paid full amount with/without a note, and paid partial amount with/without a note.
 
+After the restore, `settle_past` in `seed.py` fixes this month's mix: the bills in `UNPAID` give 2 overdue, 1 due today and 2 upcoming payments, everything else is paid.
+
 ## Requirements
 
 - Docker containers must be running: `docker compose up`

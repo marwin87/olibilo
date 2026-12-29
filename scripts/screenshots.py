@@ -10,6 +10,7 @@ How it works
 - screenshots_stack.py starts the backend (uvicorn) and the frontend (`next dev`) on a TEMPORARY database
   and random ports, so the real data is never touched. It restarts `next dev` if it exits by itself.
 - seed() loads demo/seed.py (demo@demo.com / demo1234, dates relative to today) through the app's API.
+- check_data() stops the run before any image unless this month has overdue, today, upcoming and paid.
 - steps() drives the browser (desktop window 1208x1440, English): log in, then one shot() per image:
   dashboard, bills (a draft open for editing), settings (theme + language lists open), notifications, and payments in
   the light, dark and vesperfall themes.
@@ -36,7 +37,10 @@ import subprocess
 import sys
 import tempfile
 import time
+from collections import Counter
+from datetime import datetime
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 import httpx2 as httpx
 from playwright.sync_api import Error as PlaywrightError
@@ -88,6 +92,28 @@ def seed(url: str) -> None:
         text=True,
     )
     assert result.returncode == 0, result.stdout + result.stderr
+
+
+def check_data() -> None:
+    """No screenshots of dull data: this month must show every payment status."""
+    api = f"http://127.0.0.1:{API_PORT}"
+    today = datetime.now(ZoneInfo("Europe/Warsaw")).date().isoformat()  # the demo account's zone
+    with httpx.Client(base_url=api) as client:
+        login = client.post("/auth/login", json={"email": EMAIL, "password": PASSWORD})
+        token = login.raise_for_status().cookies["access_token"]
+        response = client.get("/bills/payments", headers={"Authorization": f"Bearer {token}"})
+        payments = response.raise_for_status().json()
+    mix = Counter(
+        "today" if p["status"] == "upcoming" and p["due_date"] == today else p["status"]
+        for p in payments
+    )
+    print("demo data this month:", dict(mix))
+    good = 2 <= mix["overdue"] <= 3 and 1 <= mix["today"] <= 2 and 2 <= mix["upcoming"] <= 3 and mix["paid"] >= 5
+    if not good:
+        raise RuntimeError(
+            f"demo data is not mixed enough for screenshots: {dict(mix)}. Fix UNPAID in demo/seed.py "
+            "(on the first and last day of a month run it another day)."
+        )
 
 
 # ===== C. steps (edit): the screenshots ====================================================================
@@ -190,6 +216,7 @@ def main() -> None:
         else:
             raise RuntimeError(f"{url}{HEALTH_PATH} never answered 200")
         seed(url)
+        check_data()
         with sync_playwright() as p:
             browser = p.chromium.launch()
             context = browser.new_context(

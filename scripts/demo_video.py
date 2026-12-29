@@ -85,9 +85,15 @@ def login(page):
     expect(page.get_by_role("heading", name="Welcome to Olibilo")).to_be_visible(timeout=30000)
 
 
+def pick(page, opener, option):
+    """Open a dropdown and choose an option."""
+    click(page, opener)
+    click(page, page.get_by_role("option", name=re.compile(f"{option}$")))  # languages start with a flag
+
+
 def film(page):
     page.goto("/login")
-    caption(page, "Olibilo: a self-hosted household bill tracker", 2)
+    caption(page, "Olibilo: a self-hosted household bill tracker", 1.5)
     type_in(page, "Email", s.EMAIL)
     type_in(page, "Password", s.PASSWORD)
     click(page, page.get_by_role("button", name="Sign in"))
@@ -95,55 +101,89 @@ def film(page):
     hide = page.get_by_role("button", name="Hide", exact=True)
     if hide.count():
         click(page, hide)
-    caption(page, "The month at a glance: totals, categories, 12-month trend", 3)
-    scroll(page, 700)
+    caption(page, "The month at a glance: what is paid, due and late", 2.5)
+    caption(page, "Categories and a 12-month trend", 1)
+    scroll(page, 500)
+    wait(page, 1.5)
+    scroll(page, -500)
+    caption(page, "Every currency is tracked on its own", 0.5)
+    click(page, page.get_by_text("PLN", exact=True).first)
     wait(page, 2)
-    scroll(page, -700)
 
     nav(page, "To pay")
     page.get_by_role("heading", level=2).first.wait_for()
-    caption(page, "This month's payments: paid, upcoming and overdue", 3)
-    pay = page.get_by_role("button", name="Mark as Paid").first
-    click(page, pay)
+    caption(page, "Overdue, due today, upcoming and paid, with a calendar", 3)
+    scroll(page, 550)
+    wait(page, 1.5)
+    scroll(page, -550)
+    caption(page, "Filter by status or category", 0.5)
+    click(page, page.get_by_text("All statuses").first)
+    click(page, page.get_by_text("Overdue", exact=True).last)  # the popup is last in body
+    page.keyboard.press("Escape")
+    wait(page, 1.5)
+    click(page, page.get_by_role("button", name="Mark as Paid").first)
     dialog = page.get_by_role("dialog")
-    caption(page, "Mark a bill as paid, with the actual amount and a note", 2)
+    caption(page, "Mark as paid, with the date, the amount and a note", 1.5)
+    note = dialog.locator("textarea, input[type=text]").last
+    click(page, note)
+    note.press_sequentially("Paid by bank transfer", delay=50)
     click(page, dialog.get_by_role("button", name="Mark as Paid"))
-    wait(page, 2)
+    wait(page, 1.5)
+    click(page, page.get_by_role("button").filter(has_text=re.compile("^(Overdue|All statuses)$")))
+    click(page, page.get_by_text("Overdue", exact=True).last)  # the popup is last in body
+    page.keyboard.press("Escape")
+    caption(page, "Export a month or a whole year to Excel or PDF", 0.5)
+    export = page.get_by_role("button", name=re.compile("XLSX|Excel"))
+    click(page, export)
+    wait(page, 1.5)
+    click(page, export)
 
     nav(page, "Bills")
-    new = page.get_by_role("button", name="New Bill")
-    caption(page, "Define a bill once, payments are generated automatically", 2)
-    click(page, new)
-    type_in(page, "Name", "Piano lessons")
+    caption(page, "Define a bill once, payments are generated automatically", 1.5)
+    click(page, page.get_by_role("button", name="New Bill"))
+    type_in(page, "Name", "Music lessons")
     type_in(page, "Amount", "45")
     click(page, page.get_by_label("Category"))
     click(page, page.get_by_role("option", name="Education"))
     click(page, page.get_by_role("button", name="Save"))
-    wait(page, 1.5)
+    wait(page, 1)
     click(page, page.get_by_role("button", name="Generate payments").first)
     click(page, page.get_by_role("dialog").get_by_role("button", name="Generate payments"))
-    wait(page, 2)
-
-    nav(page, "Settings")
-    page.get_by_role("heading", name="Settings", level=1).wait_for()
-    caption(page, "E-mail and Telegram reminders, per account", 1)
-    tab = page.get_by_role("tab", name="Notifications")
-    if tab.count():
-        click(page, tab)
     wait(page, 1.5)
+    caption(page, "Finished bills keep their payment history", 0.5)
+    click(page, page.get_by_role("button", name=re.compile("^Show ended")))
     scroll(page, 600)
     wait(page, 1.5)
     scroll(page, -600)
 
+    nav(page, "Settings")
+    page.get_by_role("heading", name="Settings", level=1).wait_for()
+    for tab, text in (
+        ("Notifications", "E-mail and Telegram reminders, per account"),
+        ("Categories", "Your own categories and colors"),
+        ("Backup", "Back up and restore all your data"),
+    ):
+        caption(page, "", 0)
+        click(page, page.get_by_role("tab", name=tab))
+        caption(page, text, 1.5)
+        scroll(page, 350)
+        wait(page, 0.8)
+        scroll(page, -350)
+
     nav(page, "To pay")
     page.get_by_role("heading", level=2).first.wait_for()
-    caption(page, "Light, dark and Vesperfall themes", 1)
+    caption(page, "Light, dark and Vesperfall themes", 0.5)
+    toggle = page.get_by_role("button", name="Change theme")
     for theme in ("Dark", "Vesperfall", "Light"):
-        toggle = page.get_by_role("button", name="Change theme")
+        pick(page, toggle, theme)
         click(page, toggle)
-        click(page, page.get_by_role("option", name=theme, exact=True))
-        click(page, toggle)
-        wait(page, 1.5)
+        wait(page, 1.2)
+    caption(page, "Nine languages", 0.5)
+    pick(page, page.get_by_role("button", name="Switch language"), "Polski")
+    wait(page, 2.5)
+    click(page, page.get_by_role("option", name=re.compile("English$")))  # the list stays open
+    click(page, page.get_by_role("button", name="Switch language"))
+    nav(page, "Overview")
     caption(page, "Runs with Docker, installs as a PWA, or as a native macOS app", 3.5)
 
 
@@ -165,6 +205,7 @@ def main():
             except httpx.HTTPError:
                 time.sleep(0.2)
         s.seed(url)
+        s.check_data()
         videos = tempfile.mkdtemp()
         with sync_playwright() as p:
             browser = p.chromium.launch()
@@ -199,6 +240,8 @@ def main():
                 "error",
                 "-i",
                 str(src),
+                "-vf",
+                "setpts=PTS/1.5",  # the recording is ~2:20, the film should stay around 90 s
                 "-c:v",
                 "libx264",
                 "-crf",
@@ -223,7 +266,7 @@ def main():
                 "-i",
                 str(OUT),
                 "-vf",
-                "fps=1/8,scale=426:-1,tile=3x5",
+                "fps=1/8,scale=426:-1,tile=3x6",
                 "-frames:v",
                 "1",
                 "-update",
