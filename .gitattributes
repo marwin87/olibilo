@@ -1,0 +1,30 @@
+# Left out of the release source archives (GitHub "Source code" zip / tar.gz). Clones still get them.
+
+# landing page (published to GitHub Pages)
+/site export-ignore
+
+# README and landing page media; the icons in assets/ stay, the builds need them
+/assets/*.mp4 export-ignore
+/assets/bills.png export-ignore
+/assets/dashboard.png export-ignore
+/assets/notifications.png export-ignore
+/assets/payments_*.png export-ignore
+/assets/settings.png export-ignore
+/assets/site.png export-ignore
+
+# planning notes and AI agent instructions
+/context export-ignore
+/AGENTS.md export-ignore
+/CLAUDE.md export-ignore
+/frontend/AGENTS.md export-ignore
+/frontend/CLAUDE.md export-ignore
+
+# repository and CI tooling
+/.github export-ignore
+/.secrets.baseline export-ignore
+/.pre-commit-config.yaml export-ignore
+/docker-compose.ci.yml export-ignore
+
+# screenshot and demo video generators
+/scripts/screenshots*.py export-ignore
+/scripts/demo_video.py export-ignore
