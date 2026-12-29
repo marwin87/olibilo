@@ -10,7 +10,7 @@ import { loginNewUser } from './helpers';
 /** Open the days calendar and make exactly `wanted` the selected days. */
 async function pickDays(page: Page, wanted: number[]) {
   await page.getByLabel('Payment days').click();
-  for (let d = 1; d <= 28; d++) {
+  for (let d = 1; d <= 31; d++) { // the form preselects today, which may be 29-31
     const btn = page.getByRole('button', { name: String(d), exact: true });
     const pressed = (await btn.getAttribute('aria-pressed')) === 'true';
     if (pressed !== wanted.includes(d)) await btn.click();

@@ -61,6 +61,10 @@ def _mac_hooks(window) -> None:
     # build time, so the year is today's.
     info = Foundation.NSBundle.mainBundle().infoDictionary()
     info["NSHumanReadableCopyright"] = footer_text()
+    # The footer already names the version; without these keys macOS adds no
+    # "1.8.0 (1.8.0)" line of its own.
+    info.pop("CFBundleShortVersionString", None)
+    info.pop("CFBundleVersion", None)
     objc.classAddMethods(
         cocoa.BrowserView.AppDelegate,
         [applicationShouldHandleReopen_hasVisibleWindows_, applicationShouldTerminate_],
@@ -74,9 +78,17 @@ def _mac_hooks(window) -> None:
 def run(url: str, data: Path, *, hidden: bool) -> None:
     autostart.sync(data / "autostart-set")
 
+    import AppKit
+
     webview.settings["ALLOW_DOWNLOADS"] = True
+    # Capped to the screen minus the menu bar and Dock, for small displays.
+    screen = AppKit.NSScreen.mainScreen().visibleFrame().size
     window = webview.create_window(
-        "Olibilo", url, width=1200, height=800, hidden=hidden
+        "Olibilo",
+        url,
+        width=min(1440, int(screen.width)),
+        height=min(960, int(screen.height)),
+        hidden=hidden,
     )
     assert window is not None
 
