@@ -171,7 +171,9 @@ jobs:
           VERSION="${{ steps.version.outputs.value }}"
           sed -i "s/^version = \".*\"/version = \"$VERSION\"/" pyproject.toml
           sed -i "s/^version = \".*\"/version = \"$VERSION\"/" backend/pyproject.toml
-          sed -i "s/\"version\": \".*\"/\"version\": \"$VERSION\"/" frontend/package.json
+          npm --prefix frontend version "$VERSION" --no-git-tag-version --allow-same-version
+          sed -i "/^name = \"olibilo\"$/{n;s/.*/version = \"$VERSION\"/;}" uv.lock
+          sed -i "/^name = \"backend\"$/{n;s/.*/version = \"$VERSION\"/;}" backend/uv.lock
 
       # The .dmg is built and uploaded by hand (RELEASES.md): add the row and remind about it.
       - name: Date the changelog and add the release to RELEASES.md
@@ -200,7 +202,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add pyproject.toml backend/pyproject.toml frontend/package.json RELEASES.md CHANGELOG.md
+          git add pyproject.toml backend/pyproject.toml frontend/package.json frontend/package-lock.json uv.lock backend/uv.lock RELEASES.md CHANGELOG.md
           if ! git diff --cached --quiet; then
             git commit -m "chore: sync version to ${{ steps.version.outputs.value }} [skip ci]"
             git push origin HEAD:${{ github.event.release.target_commitish }}
