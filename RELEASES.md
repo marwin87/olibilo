@@ -6,6 +6,7 @@ Publishing a GitHub release builds the Docker images and adds a row here. The ma
 
 | Version | Code and Docker images | DMG on the release |
 |---|---|---|
+| v1.8.0 | ✅ | ⬜ `Olibilo-1.8.0-macos-arm64.dmg` |
 | v1.7.0 | ✅ | — |
 | v1.6.0 | ✅ | — |
 | v1.5.0 | ✅ | — |

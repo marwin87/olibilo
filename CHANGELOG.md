@@ -2,7 +2,7 @@
 
 Notable changes, release by release.
 
-## v1.8.0 — unreleased
+## v1.8.0 — 31-12-2026
 
 ### Breaking changes
 
